@@ -284,7 +284,8 @@ def event_data(
     shown on the page), the image is the event's card (event_image.py), the
     performer is the group that holds it, as no calendar names performers,
     and the price is given only for an event that is `free` (see
-    free_admission); others have no offers rather than a made-up price."""
+    free_admission), valid from when the site first found the event; others
+    have no offers rather than a made-up price."""
     place = event.location
     if not place or _ONLINE_RE.search(place):
         return None
@@ -323,12 +324,17 @@ def event_data(
         "performer": dict(organizer),
     }
     if free:
-        # The page says "Admission: Free", so the offer points to it.
+        # The page says "Admission: Free", so the offer points to it. Free
+        # entry has no sale date, so it is valid from when the site first
+        # found the event (it was valid then, if not before), or the start of
+        # an event that was found after it began.
+        valid_from = min(event.first_seen_at, event.starts_at).astimezone(GUAM_TZ)
         data["offers"] = {
             "@type": "Offer",
             "price": 0,
             "priceCurrency": "USD",
             "availability": "https://schema.org/InStock",
+            "validFrom": valid_from.isoformat(timespec="seconds"),
             "url": url,
         }
     return data

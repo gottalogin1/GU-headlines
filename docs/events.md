@@ -113,7 +113,9 @@ event. The site fills in each one only with what it knows for sure:
   `free_admission: true` (the Legislature and GovGuam public meetings), or
   its name or description says so ("free and open to the public", "admission
   is free") without giving a price. Its page then also says
-  **Admission: Free**. Every other event's page says **Admission: Unknown**,
+  **Admission: Free**. Free entry has no date tickets go on sale, so Google's
+  "valid from" date is when the site first found the event (or the event's
+  start, for one found after it began). Every other event's page says **Admission: Unknown**,
   and Google gets no price for it: Google's price field takes only a number,
   so "unknown" can't go in it, and a made-up price would be wrong. Search
   Console keeps warning "Missing field offers" for these events; that
