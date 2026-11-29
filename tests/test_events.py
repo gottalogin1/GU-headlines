@@ -1056,11 +1056,18 @@ def test_event_page(web):
     assert event["performer"] == event["organizer"]
     # Legislature sessions are free (free_admission in events.yaml): $0,
     # which the page shows too.
+    # Free entry has no sale date: valid since the site found the event.
+    from guheadlines.db import session_scope
+    from guheadlines.models import Event
+
+    with session_scope() as session:
+        found = session.get(Event, session_id).first_seen_at.astimezone(GUAM_TZ)
     assert event["offers"] == {
         "@type": "Offer",
         "price": 0,
         "priceCurrency": "USD",
         "availability": "https://schema.org/InStock",
+        "validFrom": found.isoformat(timespec="seconds"),
         "url": url,
     }
     assert "<dt>Admission</dt><dd>Free</dd>" in html
@@ -1144,6 +1151,20 @@ def test_event_page_free_when_its_description_says_so(web):
     )
     (event,) = [d for d in _structured(web.get(f"/events/{free}").text) if d["@type"] == "Event"]
     assert event["offers"]["price"] == 0
+    # Found after it began: the offer is valid from its start.
+    yesterday = datetime.now(GUAM_TZ).date() - timedelta(days=1)
+    fair = _add_event(
+        "gcc",
+        uid="page:12",
+        title="Craft Fair",
+        description="Admission is free.",
+        starts_at=datetime.combine(yesterday, time(0), tzinfo=GUAM_TZ),
+        ends_at=datetime.combine(yesterday + timedelta(days=4), time(0), tzinfo=GUAM_TZ),
+        all_day=True,
+        location="Guam Community College, Mangilao",
+    )
+    (event,) = [d for d in _structured(web.get(f"/events/{fair}").text) if d["@type"] == "Event"]
+    assert event["offers"]["validFrom"] == f"{yesterday.isoformat()}T00:00:00+10:00"
     html = web.get(f"/events/{priced}").text
     (event,) = [d for d in _structured(html) if d["@type"] == "Event"]
     assert "offers" not in event and "<dt>Admission</dt><dd>Unknown</dd>" in html

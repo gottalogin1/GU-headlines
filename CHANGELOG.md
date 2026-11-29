@@ -626,6 +626,11 @@ Agendas page and the other calendars.
   on GitHub, if you added them.
 
 ### Fixed
+- **Google's "Missing field validFrom" warning on free events.** The $0
+  offer of a free event now says it is valid from when the site first found
+  the event (or from the event's start, for one found after it began), since
+  free entry has no date tickets go on sale. No new settings, no database
+  change.
 - **Google's "Events structured data" warnings.** Search Console warned that
   event pages were missing `offers`, `performer`, `image`, `endDate` and
   `description`. Each event page now tells Google its end (the start time
