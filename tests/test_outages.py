@@ -18,7 +18,7 @@ from datetime import date, datetime, timedelta, timezone
 
 import httpx
 import pytest
-from conftest import fixture_bytes
+from conftest import fixture_bytes, without_styles
 
 from guheadlines import outages
 from guheadlines.scraper.http import HttpClient
@@ -307,7 +307,7 @@ def test_outages_page(client):
     assert " style=" not in html and "<script src" not in html
     assert html.count("Checked just now.") == 3
     # A separate page: no outage in the banner or on the home page.
-    home = client.get("/").text
+    home = without_styles(client.get("/").text)
     assert "Inalahan and Malesso" not in home and "weather-alert" not in home
 
 

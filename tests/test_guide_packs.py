@@ -10,6 +10,7 @@ from datetime import datetime, timedelta, timezone
 
 import httpx
 import pytest
+from conftest import without_styles
 from fastapi.testclient import TestClient
 from sqlalchemy import select, update
 from test_listings import FakePayPal
@@ -283,7 +284,7 @@ def test_a_paid_guide_from_opening_to_full_text(client, fake_paypal, sent, monke
     page = client.get("/guides/moving-to-guam")
     assert "Start early" in page.text and "Read the rest" not in page.text
     assert "reading this with your PCS move pack" in page.text
-    assert "adsbygoogle" not in page.text
+    assert "adsbygoogle" not in without_styles(page.text)
     assert "You have this pack" in client.get("/guides/packs/pcs-move").text
 
     # The return address again (a reload): the same pass, no second capture.

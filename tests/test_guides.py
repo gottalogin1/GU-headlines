@@ -9,7 +9,7 @@ import re
 from datetime import date, datetime, timedelta, timezone
 
 import pytest
-from conftest import make_jpeg
+from conftest import make_jpeg, without_styles
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
@@ -272,7 +272,7 @@ def test_a_guide_from_draft_to_the_site(client):
     assert '<a href="#where-to-stay">Where to stay</a>' in page.text  # On this page
     assert '"@type":"Article"' in page.text and '"headline":"Getting around Guam"' in page.text
     assert '<link rel="canonical" href="http://testserver/guides/getting-around">' in page.text
-    assert "adsbygoogle" not in page.text  # AdSense is not set up
+    assert "adsbygoogle" not in without_styles(page.text)  # AdSense is not set up
     # The menu links the guides on every page once one is published.
     assert '<a href="/guides" >Guides</a>' in client.get("/").text.replace("\n", "")
 
@@ -459,4 +459,4 @@ def test_ads_in_a_guide(client, monkeypatch):
     assert "'nonce-" in page.headers["content-security-policy"]
     # Not in the owner's preview.
     preview = client.get(f"/admin/guides/{guide.id}/view", headers=ADMIN)
-    assert "adsbygoogle" not in preview.text
+    assert "adsbygoogle" not in without_styles(preview.text)

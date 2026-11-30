@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import base64
+import hashlib
+import re
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
-from conftest import visitor_views
+from conftest import visitor_views, without_styles
 from fastapi.testclient import TestClient
 from sqlalchemy import update
 
@@ -321,19 +323,29 @@ def test_r_guam_and_the_community_page_are_gone(client):
         assert "r/guam" not in text and "/category/community" not in text
 
 
+STATIC = Path(__file__).parent.parent / "guheadlines" / "web" / "static"
+
+
+def _stylesheet(name: str = "style.css") -> str:
+    """A stylesheet as written (the site sends it without comments and spaces)."""
+    return (STATIC / name).read_text(encoding="utf-8")
+
+
 def test_light_dark_switch(client):
     page = client.get("/").text
     # The switch is in the top bar; the script shows it and picks the theme:
     # the saved choice, else the device setting, else dark.
     assert 'id="theme-toggle"' in page and 'role="switch"' in page
     assert 'saved() || device() || "dark"' in page
-    css = client.get("/static/style.css").text
+    css = _stylesheet()
     dark, light = css.split(':root[data-theme="light"] {', 1)
     assert "color-scheme: dark;" in dark.split(":root {", 1)[1]  # dark by default
     assert "--bg: #eeebe3;" in light.split("}", 1)[0]  # light mode is paper, not white
-    assert "prefers-color-scheme" not in css  # the script decides, not the CSS
-    # Matte: flat surfaces, with no glass blur, gloss or glow.
-    assert "backdrop-filter" not in css and "gradient(" not in css
+    # The script decides, not the CSS. Matte: flat surfaces, with no glass
+    # blur, gloss or glow.
+    for sheet in (css, _stylesheet("pages.css")):
+        assert "prefers-color-scheme" not in sheet
+        assert "backdrop-filter" not in sheet and "gradient(" not in sheet
 
 
 def _contrast(a: str, b: str) -> float:
@@ -350,7 +362,7 @@ def test_text_colors_are_easy_to_read(client):
     # WCAG AA (what PageSpeed's Accessibility score checks): 4.5:1 for text.
     import re
 
-    css = client.get("/static/style.css").text
+    css = _stylesheet()
     themes = {
         "dark": css.split(":root {", 1)[1].split("}", 1)[0],
         "light": css.split(':root[data-theme="light"] {', 1)[1].split("}", 1)[0],
@@ -362,7 +374,7 @@ def test_text_colors_are_easy_to_read(client):
                 ratio = _contrast(color[text], color[background])
                 assert ratio >= 4.5, (theme, text, background, round(ratio, 2))
     # Faded text drops below that, whatever its colour.
-    rules = re.findall(r"([^{}]+)\{([^}]*)\}", css)
+    rules = re.findall(r"([^{}]+)\{([^}]*)\}", css + _stylesheet("pages.css"))
     faded = [sel.strip() for sel, body in rules if "opacity:" in body and "thumb-fill" not in sel]
     assert faded == []
 
@@ -407,17 +419,26 @@ def test_security_and_caching_headers(client):
     assert page.headers["x-content-type-options"] == "nosniff"
     assert page.headers["referrer-policy"] == "strict-origin-when-cross-origin"
     assert page.headers["cross-origin-opener-policy"] == "same-origin"
-    # The light/dark script is inlined and matches the hash the policy allows.
+    # The light/dark script and style.css are inlined, and match the hashes
+    # the policy allows; inline styles are allowed by their hash alone.
     from guheadlines.web.app import THEME_SCRIPT
 
     assert f"<script>{THEME_SCRIPT}</script>" in page.text
-    # Pages are compressed; the stylesheet's address changes with its contents.
+    (style,) = re.findall(r"<style>(.*?)</style>", page.text, re.S)
+    digest = base64.b64encode(hashlib.sha256(style.encode()).digest()).decode()
+    assert f"style-src 'self' 'sha256-{digest}';" in csp
+    # Pages are compressed. The story lists need no stylesheet at all; the
+    # other pages link pages.css, whose address changes with its contents.
     assert page.headers.get("content-encoding") == "gzip"
-    css_link = page.text.split('rel="stylesheet" href="', 1)[1].split('"', 1)[0]
-    assert css_link.startswith("/static/style.css?v=")
+    assert 'rel="stylesheet"' not in page.text
+    status = client.get("/status").text
+    assert re.findall(r"<style>(.*?)</style>", status, re.S) == [style]
+    css_link = status.split('rel="stylesheet" href="', 1)[1].split('"', 1)[0]
+    assert css_link.startswith("/static/pages.css?v=")
     css = client.get(css_link)
     assert "immutable" in css.headers["cache-control"]
     assert css.headers["x-content-type-options"] == "nosniff"
+    assert css.headers["content-type"].startswith("text/css")
     # HSTS only over https; browsers ignore it over plain http anyway.
     assert "strict-transport-security" not in page.headers
 
@@ -427,6 +448,82 @@ def test_https_visits_get_hsts(client):
     client.base_url = "https://testserver"
     for path in ("/", "/static/style.css", "/nope"):
         assert client.get(path).headers["strict-transport-security"] == "max-age=31536000"
+
+
+def test_stylesheets_are_sent_without_comments_or_spare_spaces(client):
+    from guheadlines.web.css import minify
+
+    assert minify(
+        "/* the card's look */\n.story > a ,\n.tag :hover {\n  color : red;\n"
+        '  content: " · ";\n}\n@media (max-width: 640px) and (hover: none) {\n'
+        "  .x { margin: 0 calc(100% - 4px); }\n}\n"
+    ) == (
+        '.story>a,.tag :hover{color :red;content:" · "}'
+        "@media (max-width:640px) and (hover:none){.x{margin:0 calc(100% - 4px)}}"
+    )
+    page = client.get("/").text
+    for name in ("style.css", "pages.css"):
+        sent = minify(_stylesheet(name))
+        assert "/*" not in sent and "\n" not in sent
+        assert len(sent) < len(_stylesheet(name)) * 0.85
+        assert client.get(f"/static/{name}").text == sent
+    assert f"<style>{minify(_stylesheet())}</style>" in page
+
+
+def _selectors(css: str) -> list[str]:
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    heads = [h.strip() for h in re.findall(r"([^{}]+)\{", css)]
+    return [sel.strip() for h in heads if not h.startswith("@") for sel in h.split(",")]
+
+
+def _needs(selector: str) -> set[str]:
+    """The classes an element (or its parents) must have for `selector` to
+    match it; what is inside :not(...) or [...] is not needed."""
+    selector = re.sub(r":not\([^)]*\)|\[[^\]]*\]", "", selector)
+    return set(re.findall(r"\.(-?[_a-zA-Z][\w-]*)", selector))
+
+
+def _templates_used(name: str, seen: set[str] | None = None) -> set[str]:
+    """The template and every template it extends, includes or imports."""
+    folder = STATIC.parent / "templates"
+    seen = set() if seen is None else seen
+    if name not in seen:
+        seen.add(name)
+        text = (folder / name).read_text(encoding="utf-8")
+        for used in re.findall(r"{%-?\s*(?:extends|include|import|from)\s+\"([^\"]+)\"", text):
+            _templates_used(used, seen)
+    return seen
+
+
+def test_story_pages_need_only_style_css(client):
+    # The story lists (and the error page) skip pages.css, so every class they
+    # use must be in style.css. A class that is only in pages.css would leave
+    # its part of a story list unstyled.
+    folder = STATIC.parent / "templates"
+    story_templates = [
+        p.name for p in folder.glob("*.html") if "{% set only_style_css = true %}" in p.read_text()
+    ]
+    assert sorted(story_templates) == ["404.html", "index.html", "search.html"]
+    # Every class they can use: written out in their templates (also inside
+    # {% if %} and {{ 'a' if b else 'c' }}), and on the pages as drawn
+    # (classes made from data, like tag-labor).
+    used = set()
+    for name in story_templates:
+        for template in _templates_used(name):
+            text = (folder / template).read_text(encoding="utf-8")
+            for value in re.findall(r'class="([^"]*)"', re.sub(r"{#.*?#}", "", text, flags=re.S)):
+                used |= set(re.sub(r"{{.*?}}|{%.*?%}", " ", value).split())
+                used |= set(re.findall(r"'([\w-]+)'", value))
+    for path in ("/", "/category/labor", "/source/kuam", "/search?q=wage", "/search", "/nope"):
+        html = client.get(path).text
+        assert 'rel="stylesheet"' not in html, path
+        used |= {c for value in re.findall(r'class="([^"]*)"', html) for c in value.split()}
+    # No rule of pages.css could style any of it.
+    could_match = [sel for sel in _selectors(_stylesheet("pages.css")) if _needs(sel) <= used]
+    assert could_match == []
+    # Every other page links pages.css.
+    for path in ("/weather", "/events", "/jobs", "/bids", "/archive", "/status"):
+        assert 'rel="stylesheet" href="/static/pages.css?v=' in client.get(path).text, path
 
 
 def _photo_tags(html: str) -> list[str]:
@@ -470,7 +567,29 @@ def test_top_photo_loads_first(client):
     # The top story's photo (and its blurred backdrop) is fetched right away.
     top = html.split('class="story', 2)[1]
     assert top.count('fetchpriority="high"') == 2 and 'loading="lazy"' not in top
-    assert html.count('fetchpriority="high"') == 2
+    # It is asked for from the top of the page, before the styles, with the
+    # same addresses as its card, so it is loaded once.
+    head = _head(html)
+    (preload,) = re.findall(r'<link rel="preload" as="image"[^>]*>', head)
+    assert head.index(preload) < head.index("<style>")
+    assert (
+        'href="/media/images/2026/09/example.webp" imagesrcset="/media/images/2026/09/'
+        'example-sm.webp 360w, /media/images/2026/09/example.webp 720w" imagesizes="'
+        '(max-width: 640px) calc(100vw - 46px), 228px" fetchpriority="high"'
+    ) in preload
+    assert html.count('fetchpriority="high"') == 3
+    # Not for a photo from the news site (no copy of ours), nor on other pages.
+    assert 'rel="preload"' not in client.get("/category/labor").text  # no photo
+    assert 'rel="preload"' not in client.get("/weather").text
+    _media("images/2026/09/example-sm.webp").unlink()
+    _media("images/2026/09/example.webp").unlink()
+    with session_scope() as session:
+        session.execute(
+            update(Article)
+            .where(Article.image_path.isnot(None))
+            .values(image_url="https://www.postguam.com/photo.jpg")
+        )
+    assert 'rel="preload"' not in client.get("/").text
 
 
 def _head(html: str) -> str:
@@ -765,7 +884,8 @@ def test_site_and_scraper_do_not_mention_github(client, monkeypatch):
 def test_no_ads_until_adsense_is_set_up(client):
     for path in ("/", "/status", "/jobs", "/events", "/bids", "/category/obituaries"):
         page = client.get(path)
-        assert "adsbygoogle" not in page.text and "google-adsense-account" not in page.text
+        text = without_styles(page.text)
+        assert "adsbygoogle" not in text and "google-adsense-account" not in text
         assert "'nonce-" not in page.headers["content-security-policy"]
     assert client.get("/ads.txt").status_code == 404
     assert "Mediapartners-Google" not in client.get("/robots.txt").text
@@ -808,13 +928,13 @@ def test_ad_block_on_the_home_sources_jobs_events_bids_and_obituaries_pages(clie
         )
         assert hide in sidebar
         # Without ADSENSE_STORIES_SLOT: no ad between the stories.
-        assert "ad-between" not in page.text
+        assert "ad-between" not in without_styles(page.text)
     assert len(nonces) == 7  # a new nonce for every page
 
     # Other pages keep the strict policy and show no ad.
     for path in ("/category/military", "/search?q=wage", "/archive"):
         page = client.get(path)
-        assert "adsbygoogle" not in page.text
+        assert "adsbygoogle" not in without_styles(page.text)
         assert "'nonce-" not in page.headers["content-security-policy"]
         # Google reads this tag to confirm the site is the AdSense account's.
         assert '<meta name="google-adsense-account" content="ca-pub-1234567890123456">' in page.text
@@ -828,7 +948,8 @@ def test_ad_block_on_the_home_sources_jobs_events_bids_and_obituaries_pages(clie
     # A publisher ID without an ad unit: the site can be verified, but no ad block.
     _set(monkeypatch, adsense_client="ca-pub-1234567890123456", adsense_slot="")
     page = client.get("/")
-    assert "adsbygoogle" not in page.text and "google-adsense-account" in page.text
+    assert "adsbygoogle" not in without_styles(page.text)
+    assert "google-adsense-account" in page.text
     assert "'nonce-" not in page.headers["content-security-policy"]
 
 
@@ -840,7 +961,7 @@ def test_second_ad_between_the_stories(client, monkeypatch):
         adsense_stories_slot="1122334455",
     )
     # Two stories: the ad goes after the fifth story, so not yet.
-    assert "ad-between" not in client.get("/").text
+    assert "ad-between" not in without_styles(client.get("/").text)
     now = datetime.now(timezone.utc)
     with session_scope() as session:
         kuam = session.query(Source).filter_by(slug="kuam").one()
@@ -869,10 +990,10 @@ def test_second_ad_between_the_stories(client, monkeypatch):
     assert 'data-ad-slot="9876543210"' in sidebar and "adsbygoogle.js" in sidebar
 
     # Pages without the ad block have no ad between the stories either.
-    assert "adsbygoogle" not in client.get("/source/kuam").text
+    assert "adsbygoogle" not in without_styles(client.get("/source/kuam").text)
     # It needs the first ad unit too.
     _set(monkeypatch, adsense_slot="")
-    assert "adsbygoogle" not in client.get("/").text
+    assert "adsbygoogle" not in without_styles(client.get("/").text)
 
 
 def test_adsense_settings_must_be_ids():

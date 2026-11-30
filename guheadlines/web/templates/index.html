@@ -1,6 +1,22 @@
 {% extends "base.html" %}
+{# This page needs only style.css, which comes inside the page, so it skips
+   pages.css: nothing to wait for before it is drawn. A class it uses must be
+   in style.css (test_story_pages_need_only_style_css). #}
+{% set only_style_css = true %}
 {% from "_macros.html" import card, event_card, pagination %}
 {% from "_listing.html" import featured_events, deals_panel with context %}
+{% block preload %}
+{#- The top story's photo, asked for first: on a phone it is the largest thing
+    on the first screen, and the photos further down (loaded lazily) would
+    otherwise share the connection with it. The same addresses as its card
+    (card in _macros.html), so the browser loads it once. -#}
+{%- set top = namespace(item=none) %}
+{%- for label, items in groups %}{% for item in items if not item.feed_card and top.item is none %}{% set top.item = item %}{% endfor %}{% endfor %}
+{%- set photo = story_photo(top.item.article) if top.item else none %}
+{%- if photo and not photo.remote %}
+  <link rel="preload" as="image" href="{{ photo.src }}"{% if photo.srcset %} imagesrcset="{{ photo.srcset }}" imagesizes="{{ photo_sizes }}"{% endif %} fetchpriority="high">
+{%- endif %}
+{% endblock %}
 {% block main %}
 {% if not heading %}
 {# The home page's heading, for search engines and screen readers; the top bar already shows the name. #}

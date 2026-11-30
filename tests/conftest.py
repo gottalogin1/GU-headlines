@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import io
 import os
+import re
 import tempfile
 from pathlib import Path
 
@@ -68,6 +69,13 @@ def visitor_views(views: dict) -> dict:
         for key, n in views.items()
         if not path(key).startswith((PAGES_SERVED, PAGE_ERRORS, SLOW_PAGES))
     }
+
+
+def without_styles(html: str) -> str:
+    """A page without its <style> block: style.css comes inside every page,
+    and its class names would otherwise turn up in checks of the page's text
+    (such as "no ad block here")."""
+    return re.sub(r"<style>.*?</style>", "", html, flags=re.S)
 
 
 def fixture_bytes(name: str) -> bytes:

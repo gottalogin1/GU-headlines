@@ -1,4 +1,8 @@
 {% extends "base.html" %}
+{# This page needs only style.css, which comes inside the page, so it skips
+   pages.css: nothing to wait for before it is drawn. A class it uses must be
+   in style.css (test_story_pages_need_only_style_css). #}
+{% set only_style_css = true %}
 {% from "_macros.html" import card, pagination %}
 {% block main %}
 <header class="page-head">
