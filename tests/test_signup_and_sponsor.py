@@ -12,7 +12,7 @@ from itertools import pairwise
 
 import httpx
 import pytest
-from conftest import visitor_views
+from conftest import visitor_views, without_styles
 from fastapi.testclient import TestClient
 from PIL import Image
 
@@ -111,7 +111,7 @@ def signup(client, monkeypatch, fake_sendfox):
 
 def test_no_signup_box_until_sendfox_is_set_up(client):
     for path in PAGES:
-        html = client.get(path).text
+        html = without_styles(client.get(path).text)
         assert "signup-form" not in html and 'href="/newsletter"' not in html, path
     assert client.get("/newsletter").status_code == 404
     assert client.post("/newsletter", data={"email": "a@example.com"}).status_code == 404

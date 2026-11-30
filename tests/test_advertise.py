@@ -12,7 +12,7 @@ from datetime import date, datetime, timedelta, timezone
 
 import httpx
 import pytest
-from conftest import make_jpeg
+from conftest import make_jpeg, without_styles
 from fastapi.testclient import TestClient
 from PIL import Image
 from sqlalchemy import delete, select, update
@@ -867,7 +867,7 @@ def test_a_business_sponsors_a_section(site, monkeypatch):
     review = site.get("/advertise/review", auth=LOGIN).text
     assert "<dd>Weather sponsor</dd>" in review
     _move_to_this_week(booking.id)
-    assert "section-sponsor" not in site.get("/weather").text  # not approved yet
+    assert "section-sponsor" not in without_styles(site.get("/weather").text)  # not approved yet
     _decide(site, booking.id, "approve")
 
     # The Weather pages show it; other pages don't.
@@ -879,7 +879,7 @@ def test_a_business_sponsors_a_section(site, monkeypatch):
     )
     assert "Island Bakery ↗" in shown and "Fresh pandesal every morning" in shown
     for path in ("/", "/jobs", "/category/sports", "/status"):
-        assert "section-sponsor" not in site.get(path).text, path
+        assert "section-sponsor" not in without_styles(site.get(path).text), path
     assert "Section sponsors." in site.get("/status").text  # the disclaimer says what it is
     # A click counts for the booking, not for the sponsor spot.
     site.get(f"/go/ad/{booking.id}", headers=BROWSER, follow_redirects=False)

@@ -15,7 +15,7 @@ from datetime import date, datetime, timedelta, timezone
 
 import httpx
 import pytest
-from conftest import fixture_bytes
+from conftest import fixture_bytes, without_styles
 
 from guheadlines import weather
 from guheadlines.scraper.http import HttpClient
@@ -387,7 +387,7 @@ def test_banner_on_every_page_and_weather_box_on_the_home_page(client):
 
 def test_quiet_weather_has_no_banner(client):
     _save_weather(warning=False)
-    home = client.get("/").text
+    home = without_styles(client.get("/").text)
     assert "weather-alert" not in home
     assert 'class="weather"' in home
 

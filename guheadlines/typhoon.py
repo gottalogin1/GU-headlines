@@ -220,7 +220,7 @@ def category(knots: float | None) -> int | None:
 
 
 def _strength_class(knots: float | None) -> str:
-    """The map's color for a storm of this strength (style.css .ty-*)."""
+    """The map's color for a storm of this strength (pages.css .ty-*)."""
     if knots is None or knots < 34:
         return "is-depression"
     if knots < 64:

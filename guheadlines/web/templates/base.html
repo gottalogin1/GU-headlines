@@ -9,7 +9,13 @@
      extra request; the Content-Security-Policy allows it by its hash. #}
   <script>{{ theme_script }}</script>
   <link rel="icon" href="{{ static_url('favicon.svg') }}" type="image/svg+xml">
-  <link rel="stylesheet" href="{{ static_url('style.css') }}">
+  {% block preload %}{% endblock %}
+  {# The styles every page uses (style.css), inside the page: phones draw it
+     as soon as it arrives, without waiting for a stylesheet. The policy allows
+     this block by its hash. The other pages' own styles are in pages.css,
+     which the story lists skip (only_style_css in index.html). #}
+  <style>{{ style_css }}</style>
+  {% if not only_style_css %}<link rel="stylesheet" href="{{ static_url('pages.css') }}">{% endif %}
   {% block head %}{% endblock %}
 </head>
 <body>

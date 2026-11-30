@@ -101,6 +101,7 @@ from ..weather import (
     weather_page,
 )
 from . import backups, event_calendar, event_image, media_kit, queries, seo, sponsor, stats
+from .css import minify as minify_css
 from .queries import MARK_END, MARK_START, BidFilters, EventFilters, Filters, JobFilters
 
 log = logging.getLogger(__name__)
@@ -125,6 +126,18 @@ def static_url(name: str) -> str:
     return f"/static/{name}?v={_static_versions[name]}"
 
 
+# The stylesheets go out without comments or spare spaces (css.py).
+# style.css holds the styles that every page uses: it is sent inside each page
+# (base.html), so that a page can be drawn as soon as it arrives, without first
+# waiting for a stylesheet. pages.css holds the styles of the other pages (the
+# Weather page, Events, Jobs...): those pages link to it, and the story lists
+# skip it (`only_style_css` in index.html).
+_minified_css = {
+    p.name: minify_css(p.read_text(encoding="utf-8")) for p in STATIC_DIR.glob("*.css")
+}
+STYLE_CSS = _minified_css["style.css"]
+
+
 class CachedStaticFiles(StaticFiles):
     """StaticFiles that also tells browsers how long they may keep each file."""
 
@@ -133,11 +146,24 @@ class CachedStaticFiles(StaticFiles):
         *args,
         cache_control: Callable[[Scope], str],
         headers: dict[str, str] | None = None,
+        minified: dict[str, str] | None = None,
         **kwargs,
     ) -> None:
         super().__init__(*args, **kwargs)
         self._cache_control = cache_control
         self._headers = headers or {}
+        # {file name: its text as sent}, for the stylesheets.
+        self._minified = minified or {}
+
+    async def get_response(self, path: str, scope: Scope) -> Response:
+        text = self._minified.get(path)
+        if text is not None and scope["method"] in ("GET", "HEAD"):
+            return Response(
+                text,
+                media_type="text/css",
+                headers={"Cache-Control": self._cache_control(scope), **self._headers},
+            )
+        return await super().get_response(path, scope)
 
     def file_response(self, full_path, stat_result, scope: Scope, status_code: int = 200):
         response = super().file_response(full_path, stat_result, scope, status_code)
@@ -161,16 +187,22 @@ def _media_cache(scope: Scope) -> str:
 
 # ------------------------------------------------------ security headers
 
-# The light/dark script is inlined in every page (see base.html); the policy
-# allows exactly that script and nothing else inline.
+# The light/dark script and style.css are inlined in every page (see
+# base.html); the policy allows exactly those two and nothing else inline.
 THEME_SCRIPT = (STATIC_DIR / "theme.js").read_text(encoding="utf-8")
-_theme_hash = base64.b64encode(hashlib.sha256(THEME_SCRIPT.encode("utf-8")).digest()).decode()
+
+
+def _sha256(text: str) -> str:
+    return base64.b64encode(hashlib.sha256(text.encode("utf-8")).digest()).decode()
+
+
+_theme_hash = _sha256(THEME_SCRIPT)
 
 CONTENT_SECURITY_POLICY = "; ".join(
     [
         "default-src 'self'",
         f"script-src 'sha256-{_theme_hash}'",
-        "style-src 'self'",
+        f"style-src 'self' 'sha256-{_sha256(STYLE_CSS)}'",
         # Stories without a stored copy show the photo from the news site itself.
         "img-src 'self' https: http: data:",
         "object-src 'none'",
@@ -375,7 +407,7 @@ app.add_middleware(
 app.add_middleware(SecurityHeadersMiddleware)
 app.mount(
     "/static",
-    CachedStaticFiles(directory=STATIC_DIR, cache_control=_static_cache),
+    CachedStaticFiles(directory=STATIC_DIR, cache_control=_static_cache, minified=_minified_css),
     name="static",
 )
 settings.media_dir.mkdir(parents=True, exist_ok=True)
@@ -824,6 +856,7 @@ templates.env.globals.update(
     story_photo=story_photo,
     photo_sizes=PHOTO_SIZES,
     theme_script=Markup(THEME_SCRIPT),
+    style_css=Markup(STYLE_CSS),
     nws_guam_url=NWS_GUAM_URL,
     jtwc_url=JTWC_URL,
     storm_near=typhoon.storm_near,

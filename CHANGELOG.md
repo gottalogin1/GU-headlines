@@ -611,6 +611,18 @@ Agendas page and the other calendars.
   RNZ's terms of use also don't let other websites use its feeds, and the
   Sources page now says so. The notes in `config/sources.yaml` list what was
   tried.
+- **Pages draw sooner on phones.** The styles that every page uses now come
+  inside the page itself, so the home page, topics, sources, archive days
+  and search draw as soon as they arrive, without first waiting for a
+  stylesheet. The other pages' own styles (Weather, Events, Jobs, Guides,
+  the Advertise page...) moved to a second file, `pages.css`, that only
+  those pages load, and both are sent without comments or spare spaces. The
+  top story's photo is asked for first, so the photos further down don't
+  slow it on a weak connection. Nothing looks different. Measured on a
+  phone over a typical 4G connection, the home page's first paint came
+  about a quarter sooner. If you changed `style.css` yourself: a style for
+  one page's own look now belongs in `guheadlines/web/static/pages.css`
+  (see the note at the top of `style.css`). No new settings.
 
 ### Removed
 - **r/guam and the Community page.** Reddit ended its public feeds on
