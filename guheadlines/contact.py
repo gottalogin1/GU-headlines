@@ -1,4 +1,4 @@
-"""The contact form (/contact): how readers reach the person who runs the
+"""The contact form (/contact): how readers reach the team that runs the
 site without an email address on the site (the owner's rule).
 
 A message is kept in the database (contact_messages) and read by the owner

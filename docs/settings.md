@@ -384,7 +384,7 @@ then.
 - The button is a plain link: no PayPal script, cookie or request on the site.
   The security rules and the PageSpeed scores do not change.
 - The disclaimer on the Sources page gets a paragraph that says that the money
-  is a personal gift to the person who runs the site, not a donation to a
+  is a gift to the team that runs the site, not a donation to a
   charity, so it is not tax-deductible.
 - PayPal keeps a small fee from each payment. The money is income. Ask a tax
   preparer if you must report it.

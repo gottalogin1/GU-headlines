@@ -553,6 +553,9 @@ Without it, the Events page still lists the Legislature's sessions from its
 Agendas page and the other calendars.
 
 ### Changed
+- **The policy pages say a small team in Guam runs the site**, not one
+  person: the privacy policy, terms of use, Contact page, coffee notes and
+  Sources disclaimer.
 - **The site is now called Guam Headlines** (it was GU Headlines), which
   matches its domain and the words people search for. If your `.env` has
   `SITE_NAME=GU Headlines`, change it to `SITE_NAME=Guam Headlines`. The
