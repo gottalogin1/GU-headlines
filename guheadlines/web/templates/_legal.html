@@ -1,6 +1,6 @@
 {# Pieces shared by the legal pages (privacy.html, terms.html, refunds.html,
    accessibility.html, contact.html): the row of links between them, the page
-   head with its date, and how to reach the person who runs the site. Never
+   head with its date, and how to reach the team that runs the site. Never
    an email address: readers use the contact form (/contact, on while
    STATS_PASSWORD is set, so the owner can read the messages) or write to
    MAILING_ADDRESS. #}
@@ -21,7 +21,7 @@
 {{ legal_nav(current) }}
 {% endmacro %}
 
-{# One sentence: how to reach the person who runs the site. #}
+{# One sentence: how to reach the team that runs the site. #}
 {% macro contact_how() -%}
 {%- if contact_form and settings.mailing_address -%}
 Use the <a href="/contact">contact form</a>, or write to {{ settings.mailing_address }}.

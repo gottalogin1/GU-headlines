@@ -23,7 +23,7 @@
 
   <h2 id="who">Who runs this site</h2>
   <p>{{ site }}{% if settings.site_url %} ({{ settings.site_url|domain }}){% endif %} is an
-    independent website run by one person in Guam, called "we" or "us" here. We decide how the
+    independent website run by a small team in Guam, called "we" or "us" here. We decide how the
     information described below is used, and we are responsible for it. {{ contact_how() }}</p>
 
   <h2 id="collect">What we collect, and why</h2>
@@ -138,7 +138,7 @@
 
   {% if settings.paypal_donate_link %}
   <h3 id="coffee">"Buy me a coffee"</h3>
-  <p>A coffee gift is sent through PayPal directly to the person who runs this site. As with any
+  <p>A coffee gift is sent through PayPal directly to the team that runs this site. As with any
     PayPal payment, PayPal shows the person who receives it the sender's name and email address.
     The site itself stores nothing about it.</p>
   {% endif %}
@@ -202,7 +202,7 @@
     {% if affiliates %}<li>{% if amazon %}Amazon{% endif %}{% if amazon and affiliate_links %} and {% endif %}{% if affiliate_links %}the booking websites of the "Plan a trip" box{% endif %}, which
       learn{% if not affiliate_links %}s{% endif %} only that a visit came from {{ site }}, when you follow a link there;</li>{% endif %}
     {% if ads %}<li>Google, for the ads, as described above;</li>{% endif %}
-    {% if settings.discord_webhook_url %}<li>Discord, where the person who runs the site gets short
+    {% if settings.discord_webhook_url %}<li>Discord, where the team that runs the site gets short
       notices, such as "new listing to check". They do not include email addresses, except that the
       IP address of someone who keeps guessing the owner's password is reported.</li>{% endif %}
   </ul>

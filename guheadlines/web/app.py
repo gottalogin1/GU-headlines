@@ -1626,7 +1626,7 @@ def _contact_page(
         "contact.html",
         status_code=status_code,
         title=f"Contact {settings.site_name}",
-        description=f"How to reach the person who runs {settings.site_name}.",
+        description=f"How to reach the team that runs {settings.site_name}.",
         canonical={},
         # The page after sending is not one to find in a search.
         robots="noindex, follow" if sent or errors else None,

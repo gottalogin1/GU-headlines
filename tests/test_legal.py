@@ -103,6 +103,8 @@ def test_privacy_policy_describes_only_what_is_on(client, monkeypatch):
     assert "not meant for children under 13" in flat
     assert "California" in flat and "data protection authority" in flat
     assert "The contact form" in flat  # STATS_PASSWORD is set
+    # The owner's wording: a small team runs the site, not one person.
+    assert "run by a small team in Guam" in flat and "one person" not in flat
     _set(
         monkeypatch,
         stats_password=PASSWORD,
