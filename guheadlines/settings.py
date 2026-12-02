@@ -82,7 +82,8 @@ class Settings:
     affiliate_tours_link: str = ""
     affiliate_cars_link: str = ""
     # The "Shopping on Amazon?" box on every page: an Amazon Associates link
-    # (amazon.com with your tag=, or an amzn.to short link). Empty: no box.
+    # (amazon.com with your tag=, or an amzn.to or link.amazon short link).
+    # Empty: no box.
     affiliate_amazon_link: str = ""
     user_agent: str = "Mozilla/5.0 (compatible; GUHeadlinesBot/1.0)"
     scrape_interval_minutes: int = 60
@@ -330,12 +331,13 @@ def _paypal_link(value: str | None) -> str:
 def _amazon_link(value: str | None) -> str:
     """AFFILIATE_AMAZON_LINK: an Amazon Associates link, as https, or "" if it
     is not one. Only Amazon's own addresses are used: amazon.com (with the
-    tracking ID, "tag=", in it: without it, Amazon pays nothing) and amzn.to,
-    Amazon's short links. Amazon does not allow a link that hides where it
-    leads, such as one from another link shortener. "https://" is added when
-    it is missing."""
+    tracking ID, "tag=", in it: without it, Amazon pays nothing), and
+    Amazon's short links on amzn.to or link.amazon (SiteStripe's newer
+    links; only Amazon has addresses that end in ".amazon"). Amazon does not
+    allow a link that hides where it leads, such as one from another link
+    shortener. "https://" is added when it is missing."""
     value = (value or "").strip()
-    if value.lower().startswith(("amazon.", "www.amazon.", "amzn.to/")):
+    if value.lower().startswith(("amazon.", "www.amazon.", "amzn.to/", "link.amazon/")):
         value = "https://" + value
     if value.lower().startswith("http://"):
         value = "https://" + value[len("http://") :]
@@ -344,7 +346,7 @@ def _amazon_link(value: str | None) -> str:
         return ""
     parts = urlsplit(address)
     host = (parts.hostname or "").lower()
-    if host == "amzn.to":
+    if host == "amzn.to" or host.endswith(".amazon"):
         return address if parts.path.strip("/") else ""
     if host == "amazon.com" or host.endswith(".amazon.com"):
         tags = parse_qs(parts.query).get("tag", [])

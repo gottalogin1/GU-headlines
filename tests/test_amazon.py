@@ -55,6 +55,10 @@ def test_amazon_link_setting(monkeypatch):
         ),
         ("https://amzn.to/3AbCdEf", "https://amzn.to/3AbCdEf"),
         ("amzn.to/3AbCdEf", "https://amzn.to/3AbCdEf"),
+        # SiteStripe's newer short links: only Amazon has ".amazon" addresses.
+        ("https://link.amazon/B0hbnczAM", "https://link.amazon/B0hbnczAM"),
+        (" link.amazon/B0hbnczAM ", "https://link.amazon/B0hbnczAM"),
+        ("http://link.amazon/B0hbnczAM", "https://link.amazon/B0hbnczAM"),
     ):
         assert _amazon_link(value) == link, value
     for bad in (
@@ -64,6 +68,9 @@ def test_amazon_link_setting(monkeypatch):
         "https://www.amazon.com/",
         "https://www.amazon.com/?tag=",
         "https://amzn.to/",
+        "https://link.amazon/",
+        "https://link.amazon.example.com/B0hbnczAM",
+        "https://link-amazon.com/B0hbnczAM",
         # Not Amazon, or a link that hides where it leads.
         "https://amazon.com.example.com/?tag=example-20",
         "https://notamazon.com/?tag=example-20",
@@ -76,6 +83,8 @@ def test_amazon_link_setting(monkeypatch):
 
     monkeypatch.setenv("AFFILIATE_AMAZON_LINK", "amzn.to/3AbCdEf")
     assert load_settings().affiliate_amazon_link == "https://amzn.to/3AbCdEf"
+    monkeypatch.setenv("AFFILIATE_AMAZON_LINK", "https://link.amazon/B0hbnczAM")
+    assert load_settings().affiliate_amazon_link == "https://link.amazon/B0hbnczAM"
     monkeypatch.setenv("AFFILIATE_AMAZON_LINK", "https://www.amazon.com/")
     assert load_settings().affiliate_amazon_link == ""
 
