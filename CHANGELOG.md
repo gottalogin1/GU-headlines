@@ -8,7 +8,8 @@ release, see [Updating](docs/maintenance.md#updating).
 ### Added
 - **"Shopping on Amazon?" box** with a **Shop on Amazon** button, in the
   right-hand column of every page, while `AFFILIATE_AMAZON_LINK` holds an
-  Amazon Associates link (amazon.com with `tag=`, or amzn.to). It shows
+  Amazon Associates link (amazon.com with `tag=`, or a link.amazon or amzn.to
+  short link). It shows
   Amazon's required sentence, "As an Amazon Associate I earn from qualifying
   purchases.", as do the Sources page disclaimer, the terms of use and the
   privacy policy (which now also explains the cookies of affiliate websites).

@@ -451,7 +451,7 @@ with a **Shop on Amazon** button. Until you set it, there is no box.
 
 | Setting | Default | What it does |
 |---|---|---|
-| `AFFILIATE_AMAZON_LINK` | *(empty)* | Your Associates link, such as `https://www.amazon.com/?tag=example-20`. Only links on amazon.com with `tag=` (your tracking ID) in them, or Amazon short links on amzn.to, are used, and `https://` can be left out. Empty: no box. |
+| `AFFILIATE_AMAZON_LINK` | *(empty)* | Your Associates link, such as `https://www.amazon.com/?tag=example-20`. Only links on amazon.com with `tag=` (your tracking ID) in them, or Amazon short links on link.amazon or amzn.to, are used, and `https://` can be left out. Empty: no box. |
 
 **How to set it up**
 
