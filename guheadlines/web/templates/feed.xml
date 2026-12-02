@@ -65,5 +65,22 @@
 {%- endif %}
 </item>
 {%- endfor %}
+{%- if amazon %}
+{#- The Amazon line (AFFILIATE_AMAZON_LINK), last in the email, with the
+    sentence Amazon requires. A plain link straight to Amazon, as on the
+    site: no price, logo or redirect. #}
+<item>
+<title>Shopping on Amazon? Start from our link</title>
+<link>{{ amazon.link }}</link>
+<guid isPermaLink="false">{{ amazon.guid }}</guid>
+<pubDate>{{ formed }}</pubDate>
+<description>Start your Amazon shopping from our link and {{ settings.site_name }} earns a small commission on what you buy, at no extra cost to you. It helps keep the news free. As an Amazon Associate I earn from qualifying purchases.</description>
+<content:encoded>{% filter forceescape %}
+<p>Start your Amazon shopping from our link and {{ settings.site_name }} earns a small commission on what you buy, at no extra cost to you. It helps keep the news free.</p>
+<p><a href="{{ amazon.link }}">Shop on Amazon</a></p>
+<p><small>As an Amazon Associate I earn from qualifying purchases.</small></p>
+{%- endfilter %}</content:encoded>
+</item>
+{%- endif %}
 </channel>
 </rss>

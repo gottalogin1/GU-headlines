@@ -441,6 +441,60 @@ link is not used.
 - They are plain links: no script from the booking website. The security rules
   and the PageSpeed scores do not change.
 
+## Amazon Associates
+
+With an Amazon Associates link, readers who shop on Amazon can start from your
+site, and Amazon pays you a small commission on what they buy. The reader pays
+the same price. With `AFFILIATE_AMAZON_LINK` set, every page shows a
+**Shopping on Amazon?** box in the right-hand column, above the coffee box,
+with a **Shop on Amazon** button. Until you set it, there is no box.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `AFFILIATE_AMAZON_LINK` | *(empty)* | Your Associates link, such as `https://www.amazon.com/?tag=example-20`. Only links on amazon.com with `tag=` (your tracking ID) in them, or Amazon short links on amzn.to, are used, and `https://` can be left out. Empty: no box. |
+
+**How to set it up**
+
+1. Sign in to [Associates Central](https://affiliate-program.amazon.com) and
+   note your tracking ID, shown at the top right. It ends in `-20`.
+2. Make a link to Amazon's home page: `https://www.amazon.com/?tag=` followed
+   by your tracking ID. Or open amazon.com while you are signed in and use the
+   SiteStripe bar at the top: **Get link**, then **Text**. A link to another
+   Amazon page also works, but the box says "Shop on Amazon", so the home page
+   fits it best.
+3. Add it to `.env` and run `docker compose up -d`:
+
+   ```
+   AFFILIATE_AMAZON_LINK=https://www.amazon.com/?tag=example-20
+   ```
+
+4. Open your site and click **Shop on Amazon**: Amazon opens in a new tab.
+   Associates Central's reports show the clicks and orders.
+
+**What it does, and Amazon's rules**
+- The box shows the sentence that Amazon requires, word for word: "As an
+  Amazon Associate I earn from qualifying purchases." The Sources page
+  disclaimer, the privacy policy (with Amazon's cookie) and the terms of use
+  say it too.
+- The button is a plain link straight to Amazon, with `rel="sponsored"`: no
+  Amazon script, no prices and no Amazon logo, which Amazon's rules ask for.
+  The security rules and the PageSpeed scores do not change.
+- Clicks are not counted on `/stats`: Amazon wants the link to go straight to
+  Amazon, not through a redirect on your own site that hides where it leads.
+  For the same reason, a link from another link shortener (such as bit.ly) is
+  not used.
+- Each newsletter edition ends with a short **Shopping on Amazon?** line with
+  the link and the required sentence. Amazon allows Associates links in email
+  only when people signed up to get those emails, as newsletter readers did.
+  Receipts, reminders and alerts never carry it.
+- Do not buy through your own link, or ask family and friends to, and do not
+  offer anything (a discount, a prize, a donation) for using it: Amazon does
+  not pay for those orders and can close the account. Asking, as the box does,
+  is fine. A new account must make 3 sales in its first 180 days.
+- Amazon pays you itself, by the payment method you chose in Associates
+  Central, not through PayPal. Read the full rules there too (**Help**, then
+  **Operating Agreement**).
+
 ## Visitor stats
 
 GU Headlines can count page views and story clicks, and show them on a private

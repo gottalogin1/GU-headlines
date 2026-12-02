@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from datetime import time
 from functools import lru_cache
 from pathlib import Path
-from urllib.parse import quote, urlsplit
+from urllib.parse import parse_qs, quote, urlsplit
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = PACKAGE_DIR.parent
@@ -81,6 +81,9 @@ class Settings:
     affiliate_flights_link: str = ""
     affiliate_tours_link: str = ""
     affiliate_cars_link: str = ""
+    # The "Shopping on Amazon?" box on every page: an Amazon Associates link
+    # (amazon.com with your tag=, or an amzn.to short link). Empty: no box.
+    affiliate_amazon_link: str = ""
     user_agent: str = "Mozilla/5.0 (compatible; GUHeadlinesBot/1.0)"
     scrape_interval_minutes: int = 60
     # When a run leaves pages behind (site rate-limited us, or the per-run cap
@@ -324,6 +327,31 @@ def _paypal_link(value: str | None) -> str:
     return address
 
 
+def _amazon_link(value: str | None) -> str:
+    """AFFILIATE_AMAZON_LINK: an Amazon Associates link, as https, or "" if it
+    is not one. Only Amazon's own addresses are used: amazon.com (with the
+    tracking ID, "tag=", in it: without it, Amazon pays nothing) and amzn.to,
+    Amazon's short links. Amazon does not allow a link that hides where it
+    leads, such as one from another link shortener. "https://" is added when
+    it is missing."""
+    value = (value or "").strip()
+    if value.lower().startswith(("amazon.", "www.amazon.", "amzn.to/")):
+        value = "https://" + value
+    if value.lower().startswith("http://"):
+        value = "https://" + value[len("http://") :]
+    address = _web_address(value)
+    if not address.startswith("https://"):
+        return ""
+    parts = urlsplit(address)
+    host = (parts.hostname or "").lower()
+    if host == "amzn.to":
+        return address if parts.path.strip("/") else ""
+    if host == "amazon.com" or host.endswith(".amazon.com"):
+        tags = parse_qs(parts.query).get("tag", [])
+        return address if any(tag.strip() for tag in tags) else ""
+    return ""
+
+
 def _file_name(value: str | None) -> str:
     """SPONSOR_IMAGE "ad.jpg" -> "ad.jpg": only the name of the file, without
     a folder in front of it ("config/sponsor/ad.jpg" also gives "ad.jpg").
@@ -484,6 +512,7 @@ def load_settings() -> Settings:
         affiliate_flights_link=_web_address(env.get("AFFILIATE_FLIGHTS_LINK")),
         affiliate_tours_link=_web_address(env.get("AFFILIATE_TOURS_LINK")),
         affiliate_cars_link=_web_address(env.get("AFFILIATE_CARS_LINK")),
+        affiliate_amazon_link=_amazon_link(env.get("AFFILIATE_AMAZON_LINK")),
         user_agent=env.get("SCRAPER_USER_AGENT", defaults.user_agent),
         scrape_interval_minutes=max(5, _int(env.get("SCRAPE_INTERVAL_MINUTES"), 60)),
         catch_up_seconds=max(30, _int(env.get("CATCH_UP_SECONDS"), 60)),

@@ -51,6 +51,14 @@ you approved it, the edition starts with one more item: "Sponsor:" and the
 business's name, its sponsor line, and a link to its website through
 `/go/ad/<number>`, which counts the clicks for the business.
 
+While `AFFILIATE_AMAZON_LINK` is set ([Amazon Associates](settings.md#amazon-associates)),
+the edition ends with one more item, "Shopping on Amazon? Start from our
+link": a short ask, a **Shop on Amazon** link straight to Amazon, and the
+sentence Amazon requires ("As an Amazon Associate I earn from qualifying
+purchases."). Amazon allows its links in emails that people signed up for,
+as newsletter readers did. If your SendFox email shows only some of the feed's
+items, raise its number of items so the last one is included.
+
 No page of the site links to the feed. The feed tells search engines not to
 list it (the `X-Robots-Tag: noindex` header), and it is not in the sitemap.
 Robots are not turned away (`robots.txt` does not block it), because the
