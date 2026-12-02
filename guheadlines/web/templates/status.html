@@ -90,42 +90,19 @@
     that results from the use of this site or from reliance on its content.</p>
   <p><strong>Links to other websites.</strong> Links lead to websites that {{ site }} does not
     control. {{ site }} is not responsible for their content, availability or privacy practices.</p>
-  {% if settings.stats_password %}
-  <p><strong>Visitor counts.</strong> To learn which pages and stories readers find useful,
-    {{ site }} counts how many times each page is opened and each story link is followed, and
-    which website (such as a search engine) each visit came from. The counts are made on this
-    site's own server and kept only as daily totals, with only the name of a website that led to
-    a visit. No cookie is set for them, and no IP address or other personal detail is stored.</p>
-  {% endif %}
-  {% if signup %}
-  <p><strong>Newsletter.</strong> If you sign up for the newsletter, your email address is sent to
-    SendFox, the service that sends the emails, and is used only for the newsletter. Every email has
-    a link to unsubscribe.</p>
-  {% endif %}
-  {% if bid_alerts %}
-  <p><strong>Bid alerts.</strong> If you subscribe to bid alerts, your email address and your
-    trades and words are kept on this site's server and used only to send your alerts. PayPal
-    handles the payments, so this site never sees your card or PayPal password. Your address is
-    deleted 30 days after a cancelled subscription ends. Alerts list the bids as the agencies
-    published them; always check the details with the agency before you bid.</p>
-  {% endif %}
+  <p><strong>Your information.</strong> How {{ site }} handles personal information, including
+    cookies{% if settings.adsense_client %} and the ads' cookies{% endif %}, is explained in the
+    <a href="/privacy">privacy policy</a>. The rules for using the site are in the
+    <a href="/terms">terms of use</a>.</p>
   {% if offers %}
   <p><strong>Paid listings.</strong> Classified ads, entries in the business directory, deals,
     press releases and the newsletter items marked "Press release", and job posts and events
     marked "Featured" are posted by the people and businesses they are about, who pay for them
-    (a basic directory entry is free). Press releases are marked "Sponsored": {{ site }} did not
-    write them. Each one is checked before it shows, but
+    (a basic directory entry is free). Featured entries, deals and press releases are marked
+    "Sponsored": {{ site }} did not write them. Each one is checked before it shows, but
     {{ site }} does not check every claim in them, and they do not imply an endorsement by
     {{ site }} or by the news outlets listed. Payments go through PayPal; {{ site }} never sees
-    card details. PayPal gives {{ site }} the email address that you pay with. It is used only to
-    tell you before your listing ends, and is not shown on the site or shared.</p>
-  {% endif %}
-  {% if guide_packs_on %}
-  <p><strong>Guide packs.</strong> Guide packs are bought through PayPal; {{ site }} never sees
-    card details. PayPal gives {{ site }} the email address that you pay with. It is used only to
-    send you the link to your guides, and again if you ask for it, and is not shown on the site or
-    shared. When you open that link, {{ site }} keeps it in your browser in one cookie, used only
-    to open your guides on the guide pages. There is no account.</p>
+    card details.{% if refunds_on %} See the <a href="/refunds">refund policy</a>.{% endif %}</p>
   {% endif %}
   {% if sponsor %}
   <p><strong>Sponsor.</strong> The picture marked "Sponsor" is a paid ad from a local business. It
@@ -137,12 +114,6 @@
     section names a local business that paid for it. It does not imply an endorsement by {{ site }}
     or by the news outlets listed, and {{ site }} is not responsible for the sponsor's website,
     products or services.</p>
-  {% endif %}
-  {% if advertise %}
-  <p><strong>Booking an ad.</strong> If you book an ad on the <a href="/advertise">Advertise page</a>,
-    the details you give, including your email address, are kept to run your ad and to reach you
-    about it, and are not shown on the site or shared. Payments are made through PayPal, and
-    {{ site }} never sees your card or PayPal account.</p>
   {% endif %}
   {% if settings.paypal_donate_link %}
   <p><strong>Coffee money.</strong> Money sent with the "Buy me a coffee" button goes through
@@ -157,15 +128,10 @@
     or of what it sells.</p>
   {% endif %}
   {% if settings.adsense_client %}
-  <p><strong>Advertising and cookies.</strong> This site shows ads served by Google AdSense. Ads
-    are marked "Advertisement", are chosen by Google, and do not imply an endorsement by
-    {{ site }} or by the news outlets listed. Third-party vendors, including Google, use cookies to
-    serve ads based on a user's prior visits to this website or other websites. Google's use of
-    advertising cookies enables it and its partners to serve ads based on visits to this site
-    and/or other sites on the Internet. You can opt out of personalized advertising in Google's
-    <a href="https://adssettings.google.com/" rel="noopener" target="_blank">Ads Settings ↗</a>,
-    and out of some other vendors' cookies at
-    <a href="https://www.aboutads.info/choices/" rel="noopener" target="_blank">aboutads.info ↗</a>.</p>
+  <p><strong>Advertising.</strong> This site shows ads served by Google AdSense. Ads are marked
+    "Advertisement", are chosen by Google, and do not imply an endorsement by {{ site }} or by the
+    news outlets listed. Google's ad cookies, and how to turn off personalized ads, are explained
+    in the <a href="/privacy#ads">privacy policy</a>.</p>
   {% endif %}
 </section>
 

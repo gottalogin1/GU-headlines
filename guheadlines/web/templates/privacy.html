@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+{# The privacy policy (/privacy). It describes only the parts of the site
+   that are on, so it always matches what the site really does: keep it in
+   step with the code (cookies, what is stored, how long). A draft written
+   in plain words, not legal advice (docs/legal.md). #}
+{% from "_legal.html" import legal_head, contact_how with context %}
+{% set site = settings.site_name %}
+{% set ads = settings.adsense_client %}
+{% set paid = offers or advertise or bid_alerts or guide_packs_on %}
+{% block main %}
+{{ legal_head("Privacy policy", "/privacy", "What " ~ site ~ " collects about you, why, and what you can do about it.") }}
+
+<div class="prose legal-page">
+  <blockquote>
+    <p><strong>The short version.</strong> There are no accounts or logins. Reading the site sets
+      no cookie of ours, and {{ site }} does not sell your personal information.
+      {% if ads %}The ads come from Google, which uses cookies; where the law asks for it, Google
+      asks you first.{% endif %}
+      An email address you give us is used only for the thing you gave it for.</p>
+  </blockquote>
+
+  <h2 id="who">Who runs this site</h2>
+  <p>{{ site }}{% if settings.site_url %} ({{ settings.site_url|domain }}){% endif %} is an
+    independent website run by one person in Guam, called "we" or "us" here. We decide how the
+    information described below is used, and we are responsible for it. {{ contact_how() }}</p>
+
+  <h2 id="collect">What we collect, and why</h2>
+
+  <h3>When you read the site</h3>
+  <ul>
+    <li><strong>The server's log.</strong> Like nearly every website, the server keeps a technical
+      log of requests: the IP address, the page, the time and the name of the browser. It is used
+      only to keep the site working and to stop attacks. Older entries are deleted automatically
+      as the log fills up, usually within a few weeks.</li>
+    <li><strong>Protection against abuse.</strong> To stop robots from sending many forms, or from
+      guessing the owner's password, the IP addresses of recent requests are held in the server's
+      memory for up to an hour, and then forgotten.</li>
+    {% if settings.stats_password %}
+    <li><strong>Visitor counts.</strong> To learn which pages and stories readers find useful, we
+      count how many times each page is opened and each story link is followed, and which website
+      (such as a search engine) each visit came from. The counts are made on our own server and
+      kept only as daily totals, with only the name of a website that led to a visit. No cookie
+      is set for them, and no IP address or other personal detail is stored.</li>
+    {% endif %}
+    <li><strong>Light or dark.</strong> If you switch between the light and dark look, your choice
+      is saved in your own browser (its "local storage") and never sent to us.</li>
+  </ul>
+
+  {% if ads %}
+  <h3 id="ads">Ads from Google</h3>
+  <p>This site shows ads served by Google AdSense. Third-party vendors, including Google, use
+    cookies to serve ads based on a user's prior visits to this website or other websites.
+    Google's use of advertising cookies enables it and its partners to serve ads to you based on
+    your visit to this site and/or other sites on the Internet.</p>
+  <ul>
+    <li>In the European Economic Area, the United Kingdom and Switzerland, Google's consent message
+      asks you before personalized ads are shown. You can change your choice at any time with the
+      "Privacy and cookie settings" link that Google shows on the page.</li>
+    <li>In US states with privacy laws, including California, Google shows a link to opt out of the
+      "sale" or "sharing" of your personal information for ads.</li>
+    <li>Anywhere, you can turn off personalized ads in Google's
+      <a href="https://adssettings.google.com/" rel="noopener" target="_blank">Ads Settings</a>,
+      and some other companies' ad cookies at
+      <a href="https://www.aboutads.info/choices/" rel="noopener" target="_blank">aboutads.info</a>
+      (or <a href="https://www.youronlinechoices.eu/" rel="noopener" target="_blank">youronlinechoices.eu</a>
+      in Europe).</li>
+  </ul>
+  <p>Google explains what it does with this information in
+    <a href="https://policies.google.com/technologies/partner-sites" rel="noopener" target="_blank">How
+    Google uses information from sites or apps that use its services</a>. We do not receive your
+    personal information from Google: only totals, such as how many ads were shown.</p>
+  {% endif %}
+
+  {% if signup %}
+  <h3 id="newsletter">The newsletter</h3>
+  <p>If you sign up for the newsletter, your email address goes to SendFox, the service that sends
+    the emails, and is used only for the newsletter. SendFox first sends you an email to confirm
+    the address. Every newsletter has a link to unsubscribe, and SendFox's own privacy policy also
+    applies.</p>
+  {% endif %}
+
+  {% if bid_alerts %}
+  <h3 id="bid-alerts">Bid alerts</h3>
+  <p>If you subscribe to bid alerts, we keep your email address, the trades and words you choose,
+    and the PayPal number of your subscription, and use them only to send your alerts and to
+    manage the subscription. A sign-up that is never paid for is deleted after 3 days, and your
+    details are deleted 30 days after a cancelled subscription ends. The link in your emails that
+    opens the full award history sets one cookie, described <a href="#cookies">below</a>.</p>
+  {% endif %}
+
+  {% if offers %}
+  <h3 id="listings">Paid listings{% if offers.press %}, press releases{% endif %}{% if offers.deal %} and deals{% endif %}</h3>
+  <p>What you type into a listing form, such as a business name, contact details you choose to
+    show, text, a link and a photo, is shown on the site as you wrote it: that is the point of a
+    listing. PayPal also gives us the email address that you pay with. It is used only to tell you
+    before your listing ends and to reach you about it, and is not shown on the site or shared.
+    A listing that is never paid for is deleted after a week.</p>
+  {% endif %}
+
+  {% if advertise %}
+  <h3 id="ad-bookings">Booking an ad</h3>
+  <p>If you book an ad on the <a href="/advertise">Advertise page</a>, the details you give,
+    including your email address, are kept to run your ad, to show you its views and clicks, and
+    to reach you about it. They are not shown on the site or shared.</p>
+  {% endif %}
+
+  {% if guide_packs_on %}
+  <h3 id="guide-packs">Guide packs</h3>
+  <p>PayPal gives us the email address that you pay with. It is used only to send you the link to
+    your guides, and again if you ask for it, and is not shown on the site or shared. When you open
+    that link, your browser keeps it in one cookie, described <a href="#cookies">below</a>, so the
+    guide pages open for you. There is no account.</p>
+  {% endif %}
+
+  {% if paid %}
+  <h3 id="payments">Payments</h3>
+  <p>All payments go through PayPal. You pay on PayPal's own pages, with a PayPal account or a
+    card, so we never see your card number or your PayPal password. PayPal tells us what was paid
+    and the email address that paid. PayPal's own privacy statement covers what PayPal does.</p>
+  {% endif %}
+
+  {% if settings.paypal_donate_link %}
+  <h3 id="coffee">"Buy me a coffee"</h3>
+  <p>A coffee gift is sent through PayPal directly to the person who runs this site. As with any
+    PayPal payment, PayPal shows the person who receives it the sender's name and email address.
+    The site itself stores nothing about it.</p>
+  {% endif %}
+
+  {% if contact_form %}
+  <h3 id="contact-form">The contact form</h3>
+  <p>A message sent with the <a href="/contact">contact form</a> is kept on our server with the
+    name and email address you give (both optional), and is used only to read and answer it. It is
+    deleted a year after it was sent, or sooner on request.</p>
+  {% endif %}
+
+  <h2 id="cookies">Cookies</h2>
+  <p>A cookie is a small note that a website asks your browser to keep. Reading {{ site }} sets no
+    cookie of ours. Our own cookies below are set only when you do something that needs one, so
+    they need no banner.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Name</th><th>Set by</th><th>What for</th><th>How long</th></tr></thead>
+    <tbody>
+    {% if bid_alerts %}
+    <tr><td>bid_awards</td><td>{{ site }}, when a bid alert subscriber opens the award history link</td><td>Shows that subscriber the full award history</td><td>30 days</td></tr>
+    {% endif %}
+    {% if guide_packs_on %}
+    <tr><td>guide_pass</td><td>{{ site }}, when you open the link to a guide pack you bought</td><td>Opens your guides on the guide pages</td><td>400 days</td></tr>
+    {% endif %}
+    <tr><td>theme (local storage, not a cookie)</td><td>{{ site }}, when you switch between light and dark</td><td>Remembers your choice, in your browser only</td><td>Until you clear it</td></tr>
+    {% if ads %}
+    <tr><td>Google's ad cookies</td><td>Google and its ad partners</td><td>Show ads, limit how often you see each one, measure them and, with your consent where the law asks for it, personalize them</td><td>Set by Google; see Google's page above</td></tr>
+    {% endif %}
+    </tbody>
+  </table>
+  </div>
+  <p>You can delete or block cookies in your browser's settings. The site works without them, apart
+    from the things that need one{% if guide_packs_on or bid_alerts %} ({% if guide_packs_on %}guides you bought{% endif %}{% if guide_packs_on and bid_alerts %} and {% endif %}{% if bid_alerts %}a subscriber's award history{% endif %}){% endif %}.</p>
+
+  <h2 id="legal-bases">Why we may use it (for readers in Europe and the UK)</h2>
+  <ul>
+    <li><strong>To give you what you asked for</strong>{% if paid or signup %}, such as a listing, an
+      alert or a newsletter{% endif %}: the contract with you, or your consent.</li>
+    <li><strong>To keep the site working and safe, and to count visits</strong>: our legitimate
+      interest in running a reliable site, which uses as little information as it can.</li>
+    {% if paid %}
+    <li><strong>To keep records of payments</strong>: the tax and accounting laws we must follow.</li>
+    {% endif %}
+    {% if ads %}
+    <li><strong>Personalized ads</strong>: your consent, asked for by Google's message.</li>
+    {% endif %}
+  </ul>
+
+  <h2 id="share">Who we share it with</h2>
+  <p>We do not sell your personal information, and we do not use it to build profiles. We share it
+    only with the services that run parts of the site for us, and only what each one needs:</p>
+  <ul>
+    <li>the company that rents us the server, in the United States, where the site and its data are
+      kept;</li>
+    {% if paid or settings.paypal_donate_link %}<li>PayPal, for payments;</li>{% endif %}
+    {% if signup %}<li>SendFox, for the newsletter;</li>{% endif %}
+    {% if ads %}<li>Google, for the ads, as described above;</li>{% endif %}
+    {% if settings.discord_webhook_url %}<li>Discord, where the person who runs the site gets short
+      notices, such as "new listing to check". They do not include email addresses, except that the
+      IP address of someone who keeps guessing the owner's password is reported.</li>{% endif %}
+  </ul>
+  <p>We would also share information if the law required it, or to protect someone's safety or
+    rights. If the site were ever handed to a new owner, this policy would go with it.</p>
+  {% if ads %}
+  <p><strong>For California and other US states:</strong> under some state laws, letting Google
+    show personalized ads can count as "selling" or "sharing" personal information (an IP address
+    or a cookie ID) for advertising. You can opt out with the link that Google shows on the page,
+    or by writing to us. We do not knowingly sell or share the information of anyone under 16.</p>
+  {% endif %}
+
+  <h2 id="where">Where it is kept</h2>
+  <p>Our server is in the United States. The services above may handle information in the United
+    States and other countries, under their own safeguards for information that leaves Europe or
+    the United Kingdom.</p>
+
+  <h2 id="retention">How long we keep it</h2>
+  <ul>
+    <li>The server's log: a few weeks, as it fills up.</li>
+    {% if bid_alerts %}<li>Bid alerts: while you subscribe, then 30 days after a cancelled
+      subscription ends (3 days for a sign-up that is never paid).</li>{% endif %}
+    {% if offers %}<li>Listings: a paid listing and its payment email are kept with our payment
+      records; an unpaid one is deleted after a week.</li>{% endif %}
+    {% if advertise %}<li>Ad bookings: kept with our payment records.</li>{% endif %}
+    {% if guide_packs_on %}<li>Guide pack purchases: kept so your link keeps working, and with our
+      payment records.</li>{% endif %}
+    {% if contact_form %}<li>Contact messages: one year.</li>{% endif %}
+    {% if paid %}<li>Payment records are kept as long as tax law asks (in the US, usually several
+      years), and then deleted on request.</li>{% endif %}
+    {% if settings.backup_time %}<li>Backups: the site is backed up every night, and each backup is
+      kept for {{ settings.backup_keep_days }} days. Something deleted from the site is gone from the
+      backups after that.</li>{% endif %}
+  </ul>
+
+  <h2 id="rights">Your rights</h2>
+  <p>Wherever you live, you can ask us what we hold about you, ask us to correct it, or ask us to
+    delete it{% if signup %}, and you can leave the newsletter with the link in any email{% endif %}{% if bid_alerts %}, and cancel bid alerts on your own alerts page{% endif %}.</p>
+  <ul>
+    <li><strong>In Europe and the UK</strong> (GDPR), you also have the right to get a copy of your
+      information in a form you can reuse, to object to how we use it or ask us to limit it, to
+      withdraw your consent at any time, and to complain to your country's data protection
+      authority.</li>
+    <li><strong>In California and other US states with privacy laws</strong>, you also have the
+      right to know what personal information we collect and why, to opt out of its sale or
+      sharing, and to use these rights without being treated differently.</li>
+  </ul>
+  <p>To use any of these rights, just ask. {{ contact_how() }}
+    We answer within 30 days. To make sure a request about an email address really comes from you,
+    we may answer at that address. Some payment records must be kept even after a request to delete
+    them, because the law asks for them.</p>
+
+  <h2 id="children">Children</h2>
+  <p>{{ site }} is a general news site and is not meant for children under 13 (under 16 in Europe).
+    We do not knowingly collect information from them. If you think a child has given us personal
+    information, tell us and we will delete it.</p>
+
+  <h2 id="security">How we protect it</h2>
+  <p>Every page is sent over an encrypted connection (https). The owner's pages are protected by a
+    password, payments happen only on PayPal's pages, and we keep as little as each feature needs.
+    No website can promise perfect security, but we take care to keep your information safe.</p>
+
+  <h2 id="changes">Changes to this policy</h2>
+  <p>When the site changes what it collects, this page changes too, and the date at the top shows
+    when. Big changes are pointed out at the top of the page for a while.</p>
+
+  <h2 id="contact">Questions</h2>
+  <p>{{ contact_how() }} See also the <a href="/terms">terms of use</a>{% if paid %} and the
+    <a href="/refunds">refund policy</a>{% endif %}.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{# The contact page (/contact): the contact form (contact.py) while it is on,
+   and MAILING_ADDRESS when it is set. No email address, ever. A sent message
+   comes back here with ?sent=ok; a problem comes back with the values typed
+   so far (values) and what to fix (errors). #}
+{% from "_legal.html" import legal_nav with context %}
+{% set site = settings.site_name %}
+{% block main %}
+<header class="page-head">
+  <h1>Contact</h1>
+  <p class="muted">Write to the person who runs {{ site }}.</p>
+</header>
+{{ legal_nav("/contact") }}
+
+{% if sent %}
+<p class="signup-result" role="status">Thank you, your message was sent.{% if sent_with_email %} If it needs an answer, you'll get one by email, usually within a few days.{% endif %}</p>
+{% elif errors.form %}
+<p class="signup-result error" role="alert">{{ errors.form }}</p>
+{% elif errors %}
+<p class="signup-result error" role="alert">Please check the fields marked below.</p>
+{% endif %}
+
+<section class="site-note contact-note">
+  <h2>Before you write</h2>
+  <p>{{ site }} doesn't write the news stories. For a question about a story, contact the outlet
+    that published it: each story links to its page.</p>
+  <p>For a copyright complaint, please include the details listed in the
+    <a href="/terms#copyright">terms of use</a>.{% if refunds_on %} For a refund, see the
+    <a href="/refunds">refund policy</a> and give the date and amount.{% endif %} To see, change or
+    delete your personal information, see <a href="/privacy#rights">your rights</a>.</p>
+</section>
+
+{% if contact_form %}
+<form class="listing-form panel contact-form" action="/contact" method="post">
+  <div class="field wide{% if errors.get('topic') %} has-error{% endif %}">
+    <label for="f-topic">What is it about?</label>
+    <select id="f-topic" name="topic" required>
+      {% for key, label in topics.items() %}<option value="{{ key }}" {% if values.get('topic', default_topic) == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="f-name">Your name <span class="optional">(optional)</span></label>
+    <input id="f-name" type="text" name="name" value="{{ values.get('name', '') }}" maxlength="{{ max_name }}" autocomplete="name">
+  </div>
+  <div class="field{% if errors.get('email') %} has-error{% endif %}">
+    <label for="f-email">Your email <span class="optional">(optional)</span></label>
+    <input id="f-email" type="email" name="email" value="{{ values.get('email', '') }}" maxlength="254" autocomplete="email" aria-describedby="h-email{% if errors.get('email') %} e-email{% endif %}"{% if errors.get('email') %} aria-invalid="true"{% endif %}>
+    <p class="hint" id="h-email">Only if you'd like an answer.</p>
+    {% if errors.get('email') %}<p class="field-error" id="e-email">{{ errors.email }}</p>{% endif %}
+  </div>
+  <div class="field wide{% if errors.get('message') %} has-error{% endif %}">
+    <label for="f-message">Your message</label>
+    <textarea id="f-message" name="message" rows="8" minlength="{{ min_message }}" maxlength="{{ max_message }}" required{% if errors.get('message') %} aria-invalid="true" aria-describedby="e-message"{% endif %}>{{ values.get('message', '') }}</textarea>
+    {% if errors.get('message') %}<p class="field-error" id="e-message">{{ errors.message }}</p>{% endif %}
+  </div>
+  <div class="signup-trap" aria-hidden="true">
+    <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+  </div>
+  <div class="field wide form-end">
+    <button class="btn" type="submit">Send</button>
+    <p class="hint">Your message is kept on this site's server for a year and used only to read and
+      answer it. See the <a href="/privacy#contact-form">privacy policy</a>.</p>
+  </div>
+</form>
+{% endif %}
+
+{% if settings.mailing_address %}
+<section class="site-note contact-note">
+  <h2>By mail</h2>
+  <p class="contact-address">{{ settings.mailing_address }}</p>
+</section>
+{% elif not contact_form %}
+<section class="site-note contact-note">
+  <p>Contact details are being set up and will be added here.</p>
+</section>
+{% endif %}
+{% endblock %}

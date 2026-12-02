@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{# The owner's inbox (/admin/messages, behind STATS_PASSWORD): the messages
+   sent with the contact form, newest first. Answer by email from your own
+   mailbox; then mark the message answered. Messages are deleted a year after
+   they were sent. #}
+{% block main %}
+<header class="page-head">
+  <h1>Contact messages</h1>
+  <p class="muted">{{ inbox.total }} {{ "message" if inbox.total == 1 else "messages" }}, {{ inbox.waiting }} waiting for an answer. Each is deleted a year after it was sent. <a href="/stats">Visitor stats</a></p>
+</header>
+
+{% if message %}<p class="signup-result" role="status">{{ message }}</p>{% endif %}
+
+{% for m in inbox.messages %}
+<article class="listing-status panel contact-message{% if m.answered_at %} answered{% endif %}" id="message-{{ m.id }}">
+  <h2>{{ topics.get(m.topic, m.topic) }}{% if m.answered_at %} <span class="badge">Answered</span>{% endif %}</h2>
+  <p class="muted small">#{{ m.id }} · {{ m.created_at|fmt_datetime }}
+    · {{ m.name or "No name" }}
+    · {% if m.email %}<a href="mailto:{{ m.email }}?subject={{ ('Your message to ' ~ settings.site_name)|urlencode }}">{{ m.email }}</a>{% else %}no email (it can't be answered){% endif %}</p>
+  <div class="contact-text">{% for part in m.message|paragraphs %}<p>{{ part }}</p>{% endfor %}</div>
+  <div class="contact-actions">
+    <form action="/admin/messages/{{ m.id }}" method="post">
+      <input type="hidden" name="action" value="{{ 'open' if m.answered_at else 'answered' }}">
+      <button type="submit" class="btn-quiet">{{ "Mark as not answered" if m.answered_at else "Mark as answered" }}</button>
+    </form>
+    <form action="/admin/messages/{{ m.id }}" method="post">
+      <input type="hidden" name="action" value="delete">
+      <button type="submit" class="btn-quiet">Delete</button>
+    </form>
+  </div>
+</article>
+{% else %}
+<p class="empty">No messages yet.</p>
+{% endfor %}
+
+{% if pages > 1 %}
+<nav class="pagination" aria-label="Pages">
+  {% if page > 1 %}<a href="/admin/messages?page={{ page - 1 }}">Newer</a>{% endif %}
+  <span class="current">Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}<a href="/admin/messages?page={{ page + 1 }}">Older</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

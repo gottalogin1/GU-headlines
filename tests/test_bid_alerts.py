@@ -159,8 +159,11 @@ def test_mail_is_sent_encrypted_with_a_text_and_an_html_part(smtp):
     assert msg["From"] == "GU Headlines <alerts@example.com>"
     assert msg["To"] == "buyer@example.com" and msg["Subject"] == "Hello"
     assert msg["Message-ID"].endswith("@example.com>")
-    assert msg.get_body("plain").get_content() == "Plain words\n"
-    assert msg.get_body("html").get_content().strip() == "<p>HTML words</p>"
+    # Every email ends with the site's name and the privacy policy (mail.footer).
+    privacy = "Privacy policy: https://news.example.com/privacy"
+    assert msg.get_body("plain").get_content() == f"Plain words\n\n-- \nGuam Headlines\n{privacy}\n"
+    html = msg.get_body("html").get_content().strip()
+    assert html.startswith("<p>HTML words</p>") and "/privacy" in html
     smtp.calls.clear()
     mail.send(dataclasses.replace(site, smtp_port=465), "buyer@example.com", "Hi", "Words\n")
     assert smtp.calls[0] == ("connect", "smtp.example.com", 465, "FakeSMTPSSL")
@@ -363,7 +366,8 @@ def test_sign_up_page_and_links_to_it(web):
     bids = web.get("/bids").text
     assert 'href="/bids/alerts"' in bids and "$15 a month" in bids
     assert 'href="/bids/alerts">Bid alerts</a>' in web.get("/").text  # the footer
-    assert "<strong>Bid alerts.</strong>" in web.get("/status").text
+    privacy = web.get("/privacy").text
+    assert '<h3 id="bid-alerts">Bid alerts</h3>' in privacy and "<td>bid_awards</td>" in privacy
     assert "/bids/alerts</loc>" in web.get("/sitemap.xml").text
 
 

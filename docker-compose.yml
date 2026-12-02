@@ -55,6 +55,14 @@ services:
     # The site and the scraper need no special Linux permissions, so all are refused.
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
+    # The website's log notes each visit's IP address, page and time. It is
+    # kept small: at most 3 files of 10 MB, the oldest overwritten first, as
+    # the privacy policy (/privacy) says.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   worker:
     build: .

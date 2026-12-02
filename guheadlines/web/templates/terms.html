@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{# The terms of use (/terms). Like the privacy policy, it mentions only the
+   parts of the site that are on. A draft in plain words, not legal advice
+   (docs/legal.md). #}
+{% from "_legal.html" import legal_head, contact_how with context %}
+{% set site = settings.site_name %}
+{% set paid = offers or advertise or bid_alerts or guide_packs_on %}
+{% block main %}
+{{ legal_head("Terms of use", "/terms", "The rules for using " ~ site ~ (" and for what you post or buy on it." if paid else ".")) }}
+
+<div class="prose legal-page">
+  <p>By using {{ site }} you agree to these terms. If you do not agree, please do not use the site.
+    "We" and "us" mean the person who runs {{ site }}.</p>
+
+  <h2 id="what">What this site is</h2>
+  <p>{{ site }} collects the headlines of Guam's news outlets and other public sources in one place.
+    Each story is shown with its headline, a short excerpt and its photo, and links to the full
+    article on the publisher's own website. We do not write, edit or publish those articles. Every
+    headline, excerpt, photo and logo belongs to its publisher or author, and outlet names and
+    trademarks belong to their owners. {{ site }} is independent: it is not affiliated with, or
+    endorsed by, the outlets and organizations it lists. More about this is in the
+    <a href="/status#disclaimer">disclaimer</a>.</p>
+  <p>If you publish one of the sources and want your stories left out, tell us and we will stop
+    collecting them. {{ contact_how() }}</p>
+
+  <h2 id="not-advice">Information is not a warning or advice</h2>
+  <p>Listings, weather, tides, surf, typhoon information, outages, gas prices, events, jobs, bids
+    and award results are collected automatically from public sources, such as the National
+    Weather Service, the Joint Typhoon Warning Center, Guam Homeland Security, the utilities and
+    government agencies. They can be late, incomplete or wrong, and they are provided "as is",
+    without warranty of any kind.</p>
+  <ul>
+    <li><strong>They are not official warnings.</strong> In a storm or other emergency, follow Guam
+      Homeland Security / Office of Civil Defense and the National Weather Service, and call 911
+      when someone is in danger.</li>
+    <li><strong>Tides, surf and marine forecasts are not for navigation.</strong></li>
+    <li><strong>Bids, awards and jobs:</strong> always check the details and deadlines with the
+      agency or employer before you act. We are not responsible for a missed deadline or a wrong
+      detail.</li>
+  </ul>
+
+  <h2 id="using">Using the site</h2>
+  <p>You may read, search and share links to the site for any lawful purpose. Please do not try to
+    break into it or its owner's pages, overload it, or use it to send spam or harmful code. We may
+    block anyone who does.</p>
+
+  {% if offers or advertise %}
+  <h2 id="posting">What you post or advertise</h2>
+  <p>This covers {% if offers %}classified ads, directory entries, featured jobs and events{% if offers.deal %}, deals{% endif %}{% if offers.press %}, press releases{% endif %}{% endif %}{% if offers and advertise %}, and {% endif %}{% if advertise %}ads booked on the <a href="/advertise">Advertise page</a>{% endif %}.</p>
+  <ul>
+    <li><strong>It must be truthful, legal and suitable for all ages</strong>, and the text, photos,
+      logos and links must be yours to use. It may not look like a news story, mislead readers, or
+      promote anything unlawful.</li>
+    <li><strong>You are responsible for it.</strong> We check each one before it shows, but we do not
+      check every claim, and showing it does not mean that we, or the news outlets listed, endorse
+      it. Paid items are marked as paid ("Sponsored", "Featured", "Sponsor" or "Deal").</li>
+    <li><strong>We may turn down or remove anything</strong>, for any reason. What we turn down
+      before it shows is refunded; what we remove later for breaking these rules is not. The details
+      are in the <a href="/refunds">refund policy</a>.</li>
+    <li><strong>You keep ownership</strong> of what you send. You give us permission to show it on
+      the site{% if signup or settings.newsletter_days %}, in the newsletter{% endif %} and in a resized
+      form, for as long as it runs{% if offers.press %} (a press release stays on the site), and to
+      keep a copy in our records and backups{% else %}, and to keep a copy in our records and
+      backups{% endif %}.</li>
+    <li><strong>If someone makes a claim against us because of what you posted</strong> (for
+      example, that your photo is theirs), you agree to cover our reasonable costs.</li>
+  </ul>
+  {% endif %}
+
+  {% if paid %}
+  <h2 id="buying">Buying on the site</h2>
+  <ul>
+    <li>Prices are in US dollars and are shown before you pay. All payments go through PayPal, with
+      a PayPal account or a card.</li>
+    {% if bid_alerts %}<li>Bid alerts are a monthly subscription. PayPal charges you each month until
+      you cancel, which you can do at any time on your own alerts page.</li>{% endif %}
+    {% if guide_packs_on %}<li>A guide pack is for your own use. Please do not share its private link
+      or copy the guides for others.</li>{% endif %}
+    <li>Refunds follow the <a href="/refunds">refund policy</a>.</li>
+  </ul>
+  {% endif %}
+
+  <h2 id="links">Links to other websites</h2>
+  <p>Links lead to websites that we do not control, and we are not responsible for their content,
+    availability or privacy practices.{% if affiliate_links %} The "Plan a trip" links are affiliate
+    links: if you book through one, we can earn a commission, at no extra cost to you.{% endif %}
+    {% if settings.adsense_client %}Ads marked "Advertisement" are chosen by Google.{% endif %}</p>
+
+  <h2 id="copyright">Copyright complaints</h2>
+  <p>If you believe something on {{ site }} infringes your copyright, tell us, with:</p>
+  <ol>
+    <li>the work you own, and the page or listing on {{ site }} where it appears;</li>
+    <li>your name and how to reach you;</li>
+    <li>a statement that you believe in good faith that the use is not authorized by you, your agent
+      or the law;</li>
+    <li>a statement that the information in your notice is accurate and, under penalty of perjury,
+      that you are the owner or are allowed to act for the owner;</li>
+    <li>your signature (typing your full name is enough).</li>
+  </ol>
+  <p>We remove or disable what infringes once we know about it. We stop accepting listings and ads
+    from anyone who repeatedly posts material that infringes. {{ contact_how() }}</p>
+
+  <h2 id="liability">Our responsibility</h2>
+  <p>The site is provided "as is" and "as available". To the fullest extent the law allows, we
+    give no warranty of any kind, express or implied, and we are not liable for any indirect or
+    consequential loss, or for loss caused by relying on information on the site. If we are found
+    liable for something, the most we owe is what you paid us in the 12 months before the claim,
+    or US$50 if you paid nothing. Nothing in these terms takes away rights that the law where you
+    live gives you and that cannot be given up.</p>
+
+  <h2 id="law">The law that applies</h2>
+  <p>These terms are governed by the laws of Guam and of the United States. A dispute that we cannot
+    settle by talking goes to the courts of Guam, unless the law where you live gives you the right
+    to go to your own courts.</p>
+
+  <h2 id="changes">Changes to these terms</h2>
+  <p>We may change these terms. The date at the top shows the last change, and the terms in force
+    when you paid for something apply to that purchase.</p>
+
+  <h2 id="contact">Questions</h2>
+  <p>{{ contact_how() }} How we handle personal information is explained in the
+    <a href="/privacy">privacy policy</a>.</p>
+</div>
+{% endblock %}

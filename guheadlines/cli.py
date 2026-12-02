@@ -304,6 +304,15 @@ def cmd_worker(args, settings: Settings) -> None:
         except Exception:
             log.exception("renewal reminders failed")
 
+    def delete_old_messages() -> None:
+        """Contact form messages are kept for a year (contact.py)."""
+        from . import contact
+
+        try:
+            contact.delete_old()
+        except Exception:
+            log.exception("deleting old contact messages failed")
+
     def check_alerts() -> None:
         """Alerts for sources that stopped working or went quiet."""
         if not settings.discord_webhook_url:
@@ -469,6 +478,7 @@ def cmd_worker(args, settings: Settings) -> None:
         run_bids_if_due()
         look_after_bid_alerts()
         send_renewal_reminders()
+        delete_old_messages()
         check_alerts()
         look_after_photos()
     if indexnow_on:
@@ -490,6 +500,7 @@ def cmd_worker(args, settings: Settings) -> None:
             run_bids_if_due()
             look_after_bid_alerts()
             send_renewal_reminders()
+            delete_old_messages()
             check_alerts()
             look_after_photos()
             tell_search_engines()

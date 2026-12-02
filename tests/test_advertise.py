@@ -361,7 +361,8 @@ def test_advertise_page_shows_real_numbers_and_the_open_weeks(site):
     assert "See the numbers and book a week" in home
     assert "/advertise</loc>" in site.get("/sitemap.xml").text
     assert "Disallow: /advertise/\n" in site.get("/robots.txt").text
-    assert "Booking an ad." in site.get("/status").text
+    # The privacy policy says what is kept about a booking.
+    assert '<h3 id="ad-bookings">Booking an ad</h3>' in site.get("/privacy").text
 
 
 def test_a_business_books_pays_and_the_owner_approves(site):

@@ -1,0 +1,35 @@
+{# Pieces shared by the legal pages (privacy.html, terms.html, refunds.html,
+   accessibility.html, contact.html): the row of links between them, the page
+   head with its date, and how to reach the person who runs the site. Never
+   an email address: readers use the contact form (/contact, on while
+   STATS_PASSWORD is set, so the owner can read the messages) or write to
+   MAILING_ADDRESS. #}
+
+{% macro legal_nav(current) %}
+<nav class="legal-nav" aria-label="Site policies">
+  {%- for path, name in legal_pages %}
+  <a href="{{ path }}" {% if path == current %}aria-current="page"{% endif %}>{{ name }}</a>
+  {%- endfor %}
+</nav>
+{% endmacro %}
+
+{% macro legal_head(title, current, intro=None) %}
+<header class="page-head">
+  <h1>{{ title }}</h1>
+  <p class="muted">{% if intro %}{{ intro }} {% endif %}Last updated {{ legal_updated|fmt_day }}.</p>
+</header>
+{{ legal_nav(current) }}
+{% endmacro %}
+
+{# One sentence: how to reach the person who runs the site. #}
+{% macro contact_how() -%}
+{%- if contact_form and settings.mailing_address -%}
+Use the <a href="/contact">contact form</a>, or write to {{ settings.mailing_address }}.
+{%- elif contact_form -%}
+Use the <a href="/contact">contact form</a>.
+{%- elif settings.mailing_address -%}
+Write to {{ settings.mailing_address }}.
+{%- else -%}
+Contact details are being set up and will be added here.
+{%- endif -%}
+{%- endmacro %}

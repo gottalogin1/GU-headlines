@@ -6,6 +6,25 @@ release, see [Updating](docs/maintenance.md#updating).
 ## Unreleased
 
 ### Added
+- **Privacy policy, terms of use, refund policy and accessibility
+  statement** (`/privacy`, `/terms`, `/refunds`, `/accessibility`), linked
+  from the bottom of every page and listed in the sitemap. Each describes
+  only the parts of the site that are on (the refund policy shows only while
+  something is sold). The privacy parts of the Sources page disclaimer moved
+  to the privacy policy. Drafts in plain words, not legal advice.
+- **Contact page** (`/contact`) with a contact form, on while
+  `STATS_PASSWORD` is set. Messages are kept for a year and read on the
+  private page `/admin/messages` (linked from `/stats`), with a Discord note
+  that names only the topic. Still no email address on the site.
+- **`MAILING_ADDRESS`**: a postal address (a PO box is fine) shown on the
+  Contact page and in the policies, and at the bottom of every email the site
+  sends, with a link to the privacy policy.
+- Featured jobs, events and directory entries and deals are now marked
+  **Sponsored**, like press releases.
+- The website's log (each visit's IP address) is kept to 3 files of 10 MB.
+- Database change: migration `0019_contact_messages`. Owner's to-do list
+  (PO box, Google's consent messages in AdSense, a copyright agent):
+  `docs/legal.md`.
 - **Typhoon tracker** (`/typhoon`). Typhoons and tropical storms near Guam
   on a map the site draws itself (rings 100, 300 and 500 miles from Guam,
   each storm's path so far and the Joint Typhoon Warning Center's forecast
