@@ -105,7 +105,8 @@
       {%- if offers.business %} · <a href="/directory">Business directory</a>{% endif %}
       {%- if offers.deal %} · <a href="/deals">Deals</a>{% endif %}
       {%- if offers.press %} · <a href="/press">Press releases</a>{% endif %}
-      {%- if advertise %} · <a href="/advertise">Advertise</a>{% endif %}
+      {%- if advertise %} · <a href="/advertise">Advertise</a>{% endif %}<br>
+      <span class="footer-legal">{% for path, name in legal_pages %}{% if not loop.first %} · {% endif %}<a href="{{ path }}">{{ name }}</a>{% endfor %}</span>
     </div>
   </footer>
 </body>

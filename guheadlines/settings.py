@@ -12,6 +12,9 @@ from urllib.parse import quote, urlsplit
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = PACKAGE_DIR.parent
+# The longest MAILING_ADDRESS kept (a street or PO box, town and ZIP code fit
+# in far less).
+MAX_ADDRESS = 200
 
 
 def _bool(value: str | None, default: bool) -> bool:
@@ -46,6 +49,10 @@ class Settings:
     # Empty: https://<first SITE_DOMAIN name> when SITE_DOMAIN is set (the
     # domain Caddy gets a certificate for), else each request's own address.
     site_url: str = ""
+    # The postal address readers can write to (a PO box is fine), shown in
+    # the privacy policy, the terms and the refund policy, and at the bottom
+    # of every email the site sends. Empty: not shown.
+    mailing_address: str = ""
     # Optional ownership proof for Google Search Console and Bing Webmaster
     # Tools: the content="..." value of the meta tag each one offers.
     google_site_verification: str = ""
@@ -464,6 +471,7 @@ def load_settings() -> Settings:
         site_name=env.get("SITE_NAME", defaults.site_name),
         site_tagline=env.get("SITE_TAGLINE", defaults.site_tagline),
         site_url=_site_url(env.get("SITE_URL")) or _domain_site_url(env.get("SITE_DOMAIN")),
+        mailing_address=" ".join(env.get("MAILING_ADDRESS", "").split())[:MAX_ADDRESS],
         google_site_verification=env.get("GOOGLE_SITE_VERIFICATION", "").strip(),
         bing_site_verification=env.get("BING_SITE_VERIFICATION", "").strip(),
         social_profiles=_web_addresses(env.get("SOCIAL_PROFILES")),

@@ -129,7 +129,7 @@ def clean_db(database):
                 "jobs, job_sources, events, event_calendars, alerts, weather, page_views, "
                 "story_clicks, referrers, newsletter_editions, keyword_alerts, bids, bid_sources, "
                 "listings, ad_bookings, ad_slots, bid_alert_subscribers, bid_alert_plans, guides, "
-                "guide_packs, guide_pack_guides, guide_passes "
+                "guide_packs, guide_pack_guides, guide_passes, contact_messages "
                 "RESTART IDENTITY CASCADE"
             )
         )

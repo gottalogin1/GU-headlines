@@ -45,6 +45,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from .. import (
     ads,
     alerts,
+    contact,
     gas,
     guide_packs,
     guides,
@@ -1147,6 +1148,10 @@ def render(request: Request, template: str, status_code: int = 200, **context) -
             "bid_alerts": bid_alerts_info(),
             "offers": paid_listings(),
             "travel": travel_links() if show_travel else None,
+            # The contact form, and the policy pages linked at the bottom.
+            "contact_form": contact.is_on(settings),
+            "legal_pages": legal_pages(),
+            "refunds_on": refunds_on(),
             # The Guides link in the menu, once a guide is published.
             "guides_menu": bool(published_guides()),
             "weather": (
@@ -1494,7 +1499,6 @@ def status(request: Request):
         uncollectable=config.uncollectable_sources,
         runs=runs,
         affiliate_links=bool(travel_links()),
-        guide_packs_on=bool(packs_on_sale()),
         title="About Guam Headlines and its news sources"
         if settings.site_name == "Guam Headlines"
         else f"About {settings.site_name} and its Guam news sources",
@@ -1508,6 +1512,256 @@ def status(request: Request):
         breadcrumbs=[("Sources", None)],
         show_ad=True,
     )
+
+
+# ------------------------------------------------------------ legal pages
+
+# The day the policy pages last changed (shown at their top). Change it with
+# their text.
+LEGAL_UPDATED = date(2026, 12, 1)
+templates.env.globals.update(legal_updated=LEGAL_UPDATED)
+
+
+def refunds_on() -> bool:
+    """Something is sold (or given) through PayPal: the refund policy shows."""
+    return bool(
+        paid_listings()
+        or advertising()
+        or bid_alerts_info()
+        or packs_on_sale()
+        or settings.paypal_donate_link
+    )
+
+
+def legal_pages() -> list[tuple[str, str]]:
+    """The policy pages, for the footer and the row of links on each of them."""
+    pages = [("/privacy", "Privacy policy"), ("/terms", "Terms of use")]
+    if refunds_on():
+        pages.append(("/refunds", "Refund policy"))
+    pages.append(("/accessibility", "Accessibility"))
+    pages.append(("/contact", "Contact"))
+    return pages
+
+
+def _legal_page(request: Request, template: str, title: str, description: str, crumb: str):
+    return render(
+        request,
+        template,
+        title=title,
+        description=description,
+        canonical={},
+        breadcrumbs=[(crumb, None)],
+        affiliate_links=bool(travel_links()),
+        guide_packs_on=bool(packs_on_sale()),
+        show_signup=False,
+    )
+
+
+@app.get("/privacy", response_class=HTMLResponse)
+def privacy(request: Request):
+    return _legal_page(
+        request,
+        "privacy.html",
+        f"Privacy policy: {settings.site_name}",
+        f"What {settings.site_name} collects about readers, the cookies used for its ads, how"
+        " long information is kept, and your privacy rights in Europe, California and elsewhere.",
+        "Privacy policy",
+    )
+
+
+@app.get("/terms", response_class=HTMLResponse)
+def terms(request: Request):
+    return _legal_page(
+        request,
+        "terms.html",
+        f"Terms of use: {settings.site_name}",
+        f"The rules for using {settings.site_name}: headlines that belong to their publishers,"
+        " information that is not an official warning, paid listings and copyright complaints.",
+        "Terms of use",
+    )
+
+
+@app.get("/refunds", response_class=HTMLResponse)
+def refunds(request: Request):
+    if not refunds_on():
+        raise HTTPException(404)
+    return _legal_page(
+        request,
+        "refunds.html",
+        f"Refund policy: {settings.site_name}",
+        f"When you get your money back for something bought on {settings.site_name} through"
+        " PayPal.",
+        "Refund policy",
+    )
+
+
+@app.get("/accessibility", response_class=HTMLResponse)
+def accessibility(request: Request):
+    return _legal_page(
+        request,
+        "accessibility.html",
+        f"Accessibility: {settings.site_name}",
+        f"How {settings.site_name} works with keyboards, screen readers and large text, and how"
+        " to report a problem.",
+        "Accessibility",
+    )
+
+
+# The contact form's largest body: the longest message, written in letters
+# that take several bytes, with room for the other fields.
+_MAX_CONTACT_BODY = 24_000
+
+
+def _contact_page(
+    request: Request,
+    *,
+    sent: bool = False,
+    sent_with_email: bool = False,
+    values: dict | None = None,
+    errors: dict | None = None,
+    status_code: int = 200,
+) -> HTMLResponse:
+    return render(
+        request,
+        "contact.html",
+        status_code=status_code,
+        title=f"Contact {settings.site_name}",
+        description=f"How to reach the person who runs {settings.site_name}.",
+        canonical={},
+        # The page after sending is not one to find in a search.
+        robots="noindex, follow" if sent or errors else None,
+        breadcrumbs=[("Contact", None)],
+        topics=contact.TOPICS,
+        default_topic=contact.DEFAULT_TOPIC,
+        max_name=contact.MAX_NAME,
+        min_message=contact.MIN_MESSAGE,
+        max_message=contact.MAX_MESSAGE,
+        sent=sent,
+        sent_with_email=sent_with_email,
+        values=values or {},
+        errors=errors or {},
+        show_signup=False,
+    )
+
+
+@app.get("/contact", response_class=HTMLResponse)
+def contact_page(request: Request, sent: str = Query("", max_length=10)):
+    response = _contact_page(request, sent=sent in ("ok", "reply"), sent_with_email=sent == "reply")
+    if sent:
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.post("/contact")
+async def contact_send(request: Request):
+    """The contact form: keep the message for the owner (contact.py), tell
+    the owner in Discord (the topic only), then show that it was sent."""
+    if not contact.is_on(settings):
+        raise HTTPException(404)
+    if not _from_this_site(request):
+        return PlainTextResponse("Please use the form on the contact page.", status_code=403)
+    body = await _small_body(request, _MAX_CONTACT_BODY)
+    if body is None:
+        return PlainTextResponse("Too large", status_code=413)
+    form = parse_qs(body.decode("utf-8", "replace"), max_num_fields=10)
+
+    def value(name: str) -> str:
+        return (form.get(name) or [""])[0].replace("\x00", "")
+
+    topic = value("topic") if value("topic") in contact.TOPICS else contact.DEFAULT_TOPIC
+    name = " ".join(value("name").split())
+    email = value("email").strip()
+    message = value("message").replace("\r\n", "\n").strip()
+    values = {"topic": topic, "name": name, "email": email, "message": message}
+    if value("website"):
+        # The field people don't see: a robot filled it in. It is told that
+        # all went well, so it does not try again.
+        return _see_other("/contact?sent=ok")
+    errors = {}
+    if len(name) > contact.MAX_NAME:
+        errors["form"] = f"Please keep your name under {contact.MAX_NAME} characters."
+    if email and (len(email) > contact.MAX_EMAIL or not _EMAIL.fullmatch(email)):
+        errors["email"] = "That doesn't look like an email address. Check it, or leave it empty."
+    if len(message) < contact.MIN_MESSAGE:
+        errors["message"] = "Please write a little more."
+    elif len(message) > contact.MAX_MESSAGE:
+        errors["message"] = f"Please keep it under {contact.MAX_MESSAGE:,} characters."
+    if errors:
+        return _contact_page(request, values=values, errors=errors, status_code=400)
+    if not contact_limit.allow(request.client.host if request.client else ""):
+        log.warning("contact form refused: too many messages in the last hour")
+        errors = {"form": "Too many messages in a short time. Please try again in an hour."}
+        return _contact_page(request, values=values, errors=errors, status_code=429)
+    try:
+        message_id = await run_in_threadpool(contact.save, topic, name, email, message)
+    except Exception:
+        log.exception("contact form: the message could not be saved")
+        errors = {"form": "Sorry, the message couldn't be sent this time. Please try again later."}
+        return _contact_page(request, values=values, errors=errors, status_code=500)
+    log.info("contact form: message %d received", message_id)
+    if settings.discord_webhook_url:
+        note = alerts.Alert(
+            title="New message on the contact page",
+            message=f"{contact.TOPICS[topic]}\n{seo.absolute_url(request, '/admin/messages')}",
+            emoji="✉️",
+        )
+        await run_in_threadpool(alerts.send, settings, note)
+    return _see_other("/contact?sent=reply" if email else "/contact?sent=ok")
+
+
+INBOX_RESULTS = {
+    "answered": "Marked as answered.",
+    "open": "Marked as not answered.",
+    "deleted": "Deleted.",
+    "gone": "That message is not there any more. Nothing changed.",
+}
+
+
+@app.get("/admin/messages", response_class=HTMLResponse)
+def contact_inbox(
+    request: Request,
+    page: int = Query(1, ge=1, le=1000),
+    done: str = Query("", max_length=10),
+):
+    """The owner's inbox: messages from the contact form, newest first."""
+    if (answer := _owner_check(request)) is not None:
+        return answer
+    inbox = contact.inbox(page)
+    response = render(
+        request,
+        "admin_messages.html",
+        title="Contact messages",
+        robots="noindex, nofollow",
+        count_view=False,
+        show_signup=False,
+        inbox=inbox,
+        topics=contact.TOPICS,
+        page=page,
+        pages=max(1, -(-inbox.total // contact.PAGE_SIZE)),
+        message=INBOX_RESULTS.get(done),
+    )
+    return _private(response)
+
+
+@app.post("/admin/messages/{message_id}")
+async def contact_inbox_action(request: Request, message_id: int):
+    """A button of the inbox: mark answered, mark not answered, or delete."""
+    if (answer := _owner_check(request)) is not None:
+        return answer
+    if not _from_this_site(request):
+        return PlainTextResponse("Please use the buttons on the messages page.", status_code=403)
+    body = await _small_body(request)
+    if body is None:
+        return PlainTextResponse("Too large", status_code=413)
+    action = (parse_qs(body.decode("utf-8", "replace"), max_num_fields=5).get("action") or [""])[0]
+    done = False
+    if 1 <= message_id < 2**31:
+        if action in ("answered", "open"):
+            done = await run_in_threadpool(contact.mark, message_id, action == "answered")
+        elif action == "delete":
+            done = await run_in_threadpool(contact.remove, message_id)
+    result = ("deleted" if action == "delete" else action) if done else "gone"
+    return _see_other(f"/admin/messages?done={result}")
 
 
 def _newest_reading() -> datetime | None:
@@ -2459,6 +2713,7 @@ def visitor_stats(request: Request, days: int = Query(7, ge=1, le=365)):
         feed_health=feed_health,
         problems=[h for h in [*news_health, *feed_health] if h.status in ("failing", "quiet")],
         to_review=to_review,
+        messages_waiting=contact.waiting(),
         backups=backups.find(settings.backup_dir),
         backup_status=backups.read_status(settings.backup_dir),
         backup_problem=backups.download_problem(settings, request.url.scheme),
@@ -2728,6 +2983,7 @@ def sitemap(request: Request):
         guides=[(g.slug, g.updated_at) for g in published_guides()]
         + [(f"packs/{p['pack'].slug}", p["pack"].updated_at) for p in packs_on_sale()],
         seen=found["seen"],
+        legal=[path for path, _ in legal_pages()],
     )
     return Response(
         seo.sitemap_xml(entries),
@@ -2869,6 +3125,8 @@ class SignupLimit:
 
 
 signup_limit = SignupLimit()
+# The contact form (/contact): a person rarely sends more than one message.
+contact_limit = SignupLimit(per_address=5, total=50)
 
 # An address as people type it: something@domain.tld, without spaces or the
 # characters that only odd quoted addresses use. The browser checks it too.

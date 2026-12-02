@@ -943,7 +943,10 @@ def test_ad_block_on_the_home_sources_jobs_events_bids_and_obituaries_pages(clie
     assert ads_txt.text == "google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0\n"
     robots = client.get("/robots.txt").text
     assert "\nUser-agent: Mediapartners-Google\nDisallow:\n\nUser-agent: *\n" in robots
-    assert "Advertising and cookies" in client.get("/status").text
+    assert "<strong>Advertising.</strong>" in client.get("/status").text
+    privacy = " ".join(client.get("/privacy").text.split())
+    assert "Third-party vendors, including Google, use cookies to serve ads" in privacy
+    assert "adssettings.google.com" in privacy and "Google's ad cookies" in privacy
 
     # A publisher ID without an ad unit: the site can be verified, but no ad block.
     _set(monkeypatch, adsense_client="ca-pub-1234567890123456", adsense_slot="")
@@ -1123,7 +1126,7 @@ def test_nothing_is_counted_while_stats_are_off(client):
     go = client.get(f"/go/{story_id}", follow_redirects=False)
     assert go.headers["location"] == "https://www.postguam.com/news/local/a/article_1.html"
     assert client.get("/stats").status_code == 404
-    assert "Visitor counts" not in client.get("/status").text
+    assert "Visitor counts" not in client.get("/privacy").text
 
 
 def test_counts_are_kept_when_the_database_cannot_be_reached(counting, monkeypatch):
@@ -1287,9 +1290,9 @@ def test_stats_page_needs_the_password(counting):
     assert counting.get("/stats?days=0", headers=login(":a long stats password")).status_code == 422
 
 
-def test_sources_page_says_that_visits_are_counted(counting):
-    disclaimer = counting.get("/status").text.split('id="disclaimer"', 1)[1]
-    assert "Visitor counts." in disclaimer and "no IP address" in disclaimer
+def test_privacy_policy_says_that_visits_are_counted(counting):
+    privacy = counting.get("/privacy").text
+    assert "Visitor counts." in privacy and "no IP address" in privacy
 
 
 def test_reader_check():

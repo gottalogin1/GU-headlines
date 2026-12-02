@@ -11,6 +11,20 @@
 .site-note.legal { margin-top: 34px; }
 .site-note.legal p { font-size: .9rem; }
 
+/* ---------- the policy pages (privacy, terms, refunds, accessibility) and Contact ---------- */
+.legal-nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 4px 16px; }
+.legal-nav a {
+  display: inline-flex; align-items: center; min-height: 32px; padding: 3px 12px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: .85rem; font-weight: 650; text-decoration: none;
+}
+.legal-nav a:hover { border-color: var(--line-strong); text-decoration: none; }
+.legal-nav a[aria-current="page"] { border-color: var(--link); color: var(--link); }
+.legal-page h3 { scroll-margin-top: 16px; }
+.contact-note { padding: 16px 20px; }
+.contact-address { font-family: var(--serif); font-size: 1.05rem; color: var(--text); }
+.contact-text p { white-space: pre-line; overflow-wrap: anywhere; color: var(--text); }
+.contact-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
 /* ---------- the newsletter page ---------- */
 .signup-page .signup-form { max-width: 460px; }
 .signup-result { margin: 0 0 22px; padding: 14px 20px; border-radius: var(--r-xl); border: 1px solid var(--line); background: var(--surface); }

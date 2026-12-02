@@ -26,6 +26,7 @@
     minute to show.</p>
   {% if offers or to_review %}<p><a href="/admin/listings">Paid listings</a>{% if to_review %}: <strong>{{ to_review }}</strong> waiting for review{% endif %}</p>{% endif %}
   <p><a href="/admin/guides">Visitor guides</a>: write and change the guides on /guides.</p>
+  <p><a href="/admin/messages">Contact messages</a>{% if messages_waiting %}: <strong>{{ messages_waiting }}</strong> waiting for an answer{% else %}: none waiting{% endif %}</p>
 </header>
 
 <nav class="pagination" aria-label="Period">

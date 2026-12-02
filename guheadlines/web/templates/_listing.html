@@ -33,7 +33,7 @@
 <article class="story listing{% if not (top and l.photo) %} no-photo{% endif %}{% if top %} featured{% endif %}">
   {% if top %}{{ photo(l) }}{% endif %}
   <div class="story-body">
-    <div class="tags">{% if top %}<span class="tag tag-featured">Featured</span>{% endif %}<a class="tag" href="/directory?category={{ l.category|urlencode }}">{{ l.category }}</a></div>
+    <div class="tags">{% if top %}<span class="tag tag-featured">Sponsored</span><span class="tag">Featured</span>{% endif %}<a class="tag" href="/directory?category={{ l.category|urlencode }}">{{ l.category }}</a></div>
     <h3 class="headline">{% if top and l.link %}<a href="{{ l.link|safe_url }}" target="_blank" rel="sponsored noopener">{{ l.title }}</a>{% else %}{{ l.title }}{% endif %}</h3>
     <dl class="job-facts">
       <div><dt>Where</dt><dd>{{ l.location }}</dd></div>
@@ -50,7 +50,7 @@
 {% macro job(l) %}
 <article class="story no-photo job listing featured">
   <div class="story-body">
-    <div class="tags"><span class="tag tag-featured">Featured</span></div>
+    <div class="tags"><span class="tag tag-featured">Sponsored</span><span class="tag">Featured job</span></div>
     <h3 class="headline">{% if l.link %}<a href="{{ l.link|safe_url }}" target="_blank" rel="sponsored noopener">{{ l.title }}</a>{% else %}{{ l.title }}{% endif %}</h3>
     <p class="job-employer"><strong>{{ l.name }}</strong></p>
     <dl class="job-facts">
@@ -70,7 +70,7 @@
 {% macro event(l) %}
 <article class="story no-photo listing featured">
   <div class="story-body">
-    <div class="tags"><span class="tag tag-featured">Featured event</span></div>
+    <div class="tags"><span class="tag tag-featured">Sponsored</span><span class="tag">Featured event</span></div>
     <h3 class="headline">{{ l.title }}</h3>
     <p class="job-employer"><strong>{{ l.name }}</strong></p>
     <dl class="job-facts event-facts">
@@ -107,7 +107,7 @@
 <article class="story listing featured{% if not l.photo %} no-photo{% endif %}" id="deal-{{ l.id }}">
   {{ photo(l) }}
   <div class="story-body">
-    <div class="tags"><span class="tag tag-featured">Deal</span><a class="tag" href="/deals?category={{ l.category|urlencode }}">{{ l.category }}</a></div>
+    <div class="tags"><span class="tag tag-featured">Sponsored</span><span class="tag">Deal</span><a class="tag" href="/deals?category={{ l.category|urlencode }}">{{ l.category }}</a></div>
     <h3 class="headline">{% if l.link %}<a href="{{ l.link|safe_url }}" target="_blank" rel="sponsored noopener">{{ l.title }}</a>{% else %}{{ l.title }}{% endif %}</h3>
     <p class="job-employer"><strong>{{ l.name }}</strong></p>
     {% if l.price %}<p class="deal-code">Code <strong>{{ l.price }}</strong></p>{% endif %}

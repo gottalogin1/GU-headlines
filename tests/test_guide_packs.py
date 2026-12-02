@@ -520,4 +520,5 @@ def test_search_engines_and_the_privacy_note(client, fake_paypal):
     robots = client.get("/robots.txt").text
     assert "Disallow: /guides/buy/\n" in robots and "Disallow: /guides/pass/\n" in robots
     assert "<loc>http://testserver/guides/packs/pcs-move</loc>" in client.get("/sitemap.xml").text
-    assert "<strong>Guide packs.</strong>" in client.get("/status").text
+    privacy = client.get("/privacy").text
+    assert '<h3 id="guide-packs">Guide packs</h3>' in privacy and "<td>guide_pass</td>" in privacy

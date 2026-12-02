@@ -816,3 +816,24 @@ class GuidePass(Base):
     )
     emailed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     refunded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class ContactMessage(Base):
+    """A message sent with the contact form (/contact, contact.py). The owner
+    reads it on /admin/messages. Deleted a year after it was sent
+    (contact.KEEP_DAYS), as the privacy policy says."""
+
+    __tablename__ = "contact_messages"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    # What it is about: a key of contact.TOPICS.
+    topic: Mapped[str] = mapped_column(Text, nullable=False)
+    # Both optional: a reader can write without them (and get no answer).
+    name: Mapped[str | None] = mapped_column(Text)
+    email: Mapped[str | None] = mapped_column(Text)
+    message: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now(), index=True
+    )
+    # When the owner marked it answered.
+    answered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

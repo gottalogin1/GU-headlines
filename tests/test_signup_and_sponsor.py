@@ -146,7 +146,8 @@ def test_signup_box_on_every_page(signup):
     assert (
         '<meta name="robots" content="noindex, follow">' in signup.get("/newsletter?signup=ok").text
     )
-    assert "SendFox, the service that sends the emails" in signup.get("/status").text
+    privacy = " ".join(signup.get("/privacy").text.split())
+    assert "SendFox, the service that sends the emails" in privacy
 
 
 def test_signup_pitch_follows_the_newsletter_days(signup, monkeypatch):

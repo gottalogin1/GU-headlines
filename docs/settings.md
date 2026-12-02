@@ -143,6 +143,7 @@ through Caddy.
 | `SOCIAL_PROFILES` | *(empty)* | The site's own pages elsewhere (a Facebook page, an Instagram account), full `https://` addresses with commas between them. Search engines and AI assistants are told they belong to the site; visitors don't see the list. See [Search engines](maintenance.md#search-engines). |
 | `INDEXNOW` | `true` | After each news check, tell Bing (and Yandex, Naver, Seznam) which pages are new or changed through [IndexNow](https://www.indexnow.org/), so they read them within minutes. Nothing to sign up for: the key is made from the database password and served at `/<key>.txt`. Only sent when the site has a public address (`SITE_DOMAIN` or `SITE_URL`). Google doesn't take part; it reads the sitemap. |
 | `PAGE_SIZE` | `30` | Stories per page before the **Older →** link. Anything from 5 to 100. |
+| `MAILING_ADDRESS` | *(empty)* | A postal address where readers can write to you, on one line (a PO box is fine). Shown on the Contact page, in the privacy policy, the terms and the refund policy, and at the bottom of every email the site sends. Empty: no address anywhere. See [Legal pages and contact](legal.md). |
 
 **Example: rename the site**
 

@@ -460,6 +460,7 @@ def sitemap_entries(
     advertise: bool = False,
     guides: Iterable[tuple[str, datetime]] = (),
     seen: dict[str, datetime | None] | None = None,
+    legal: Iterable[str] = (),
 ) -> list[tuple[str, datetime | None]]:
     """Every page worth finding in a search: home, topics, news sources, jobs, events
     and each upcoming event's page (`events`: their IDs), bids (and the bid alerts
@@ -471,7 +472,8 @@ def sitemap_entries(
     page with each published guide (`guides`: (slug, last changed)). `data`
     comes from queries.sitemap_data; `sources` are the slugs of news sources to list.
     `seen` (queries.newest_seen) gives the Jobs, Events and Bids pages the time
-    their newest item came in."""
+    their newest item came in. `legal`: the paths of the policy pages and the
+    Contact page."""
     url = lambda path: absolute_url(request, path)  # noqa: E731
     seen = seen or {}
     latest = data["latest"]
@@ -502,6 +504,7 @@ def sitemap_entries(
         entries.append((url("/guides"), max(changed for _, changed in guides)))
         entries.extend((url(f"/guides/{slug}"), changed) for slug, changed in guides)
     entries.append((url("/status"), None))
+    entries.extend((url(path), None) for path in legal)
     if data["days"]:
         entries.append((url("/archive"), latest))
         months: dict[tuple[int, int], datetime] = {}

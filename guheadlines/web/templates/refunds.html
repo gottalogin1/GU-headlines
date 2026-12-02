@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{# The refund policy (/refunds), shown while something is sold on the site
+   (refunds_on in app.py). Each part matches what the site does: listings and
+   booked ads turned down at review are refunded through PayPal by the
+   owner's review pages; a live listing taken down is not. The choices that
+   are the owner's to make (guide packs, coffee, ads cancelled before they
+   start) are listed in docs/legal.md. A draft, not legal advice. #}
+{% from "_legal.html" import legal_head, contact_how with context %}
+{% set site = settings.site_name %}
+{% block main %}
+{{ legal_head("Refund policy", "/refunds", "When you get your money back for something bought on " ~ site ~ ".") }}
+
+<div class="prose legal-page">
+  <blockquote>
+    <p><strong>The short version.</strong> Everything is checked before it shows. If we turn it down,
+      you get all your money back. Once it is on the site, or once you have opened what you bought,
+      it is not refundable, but if something goes wrong on our side, we make it right.</p>
+  </blockquote>
+
+  <p>All payments go through PayPal, and refunds go back the same way, to the PayPal account or card
+    you paid with. PayPal usually shows a refund at once; a card can take a few business days.
+    Prices are in US dollars.</p>
+
+  {% if offers %}
+  <h2 id="listings">{% if offers.classified %}Classified ads, {% endif %}listings{% if offers.press %}, press releases{% endif %}{% if offers.deal %} and deals{% endif %}</h2>
+  <ul>
+    <li><strong>Turned down at review:</strong> full refund, sent automatically through PayPal.</li>
+    <li><strong>Once it is on the site:</strong> no refund for the days left, including when we take
+      it down for breaking the <a href="/terms#posting">rules for what you post</a>.</li>
+    <li><strong>Paid twice by mistake:</strong> tell us and the extra payment is refunded.</li>
+    <li><strong>Our mistake:</strong> if a problem on our side keeps your listing off the site for a
+      day or more, tell us and we add the missing days or refund them.</li>
+  </ul>
+  {% endif %}
+
+  {% if advertise %}
+  <h2 id="ads">Ads booked on the Advertise page</h2>
+  <ul>
+    <li><strong>Turned down at review:</strong> full refund, through PayPal.</li>
+    <li><strong>Before your first booked day:</strong> if you need to cancel, tell us before that day
+      starts (Guam time) and you get a full refund.</li>
+    <li><strong>Once your ad has started:</strong> no refund for the rest of the booking.</li>
+    <li><strong>Our mistake:</strong> if a problem on our side keeps your ad off the site for a day
+      or more{% if "newsletter" in advertise %}, or a newsletter you booked does not go out{% endif %},
+      that part is refunded or moved to new dates, as you prefer.</li>
+  </ul>
+  {% endif %}
+
+  {% if bid_alerts %}
+  <h2 id="bid-alerts">Bid alerts</h2>
+  <ul>
+    <li><strong>Cancel any time</strong> on your own alerts page (the link is in every alert email).
+      PayPal stops charging you, and your alerts go on until the end of the month you paid for.</li>
+    <li><strong>No refund for part of a month.</strong></li>
+    <li><strong>Charged after you cancelled, or twice in one month:</strong> tell us and that charge
+      is refunded.</li>
+  </ul>
+  {% endif %}
+
+  {% if guide_packs_on %}
+  <h2 id="guide-packs">Guide packs</h2>
+  <ul>
+    <li>Guides open as soon as you pay, so a pack is not refundable once it is bought,
+      <strong>except</strong>:</li>
+    <li><strong>if your guides do not open</strong> and we cannot fix it, or <strong>you bought the
+      same pack twice</strong>: tell us within 14 days and you get a full refund.</li>
+  </ul>
+  {% endif %}
+
+  {% if settings.paypal_donate_link %}
+  <h2 id="coffee">"Buy me a coffee"</h2>
+  <p>A coffee is a gift, not a purchase, so it is not refundable. If you sent the wrong amount by
+    mistake, tell us within 30 days and it will be returned.</p>
+  {% endif %}
+
+  <h2 id="ask">How to ask for a refund</h2>
+  <p>{{ contact_how() }} Please give the date, the amount and what it was for. We answer within a few
+    days. You can also ask PayPal for help through its Resolution Center, but writing to us first is
+    usually faster.</p>
+  <p>Nothing here takes away the rights that the law where you live gives you. See also the
+    <a href="/terms">terms of use</a> and the <a href="/privacy">privacy policy</a>.</p>
+</div>
+{% endblock %}

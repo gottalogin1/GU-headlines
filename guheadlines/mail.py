@@ -15,6 +15,7 @@ import smtplib
 import ssl
 from email.message import EmailMessage
 from email.utils import formatdate, make_msgid, parseaddr
+from html import escape
 
 from .settings import Settings
 
@@ -36,6 +37,37 @@ def sender_address(settings: Settings) -> str:
     return address if "@" in address else ""
 
 
+def footer(settings: Settings) -> tuple[str, str]:
+    """The end of every email the site sends: the site's name with the
+    postal address (MAILING_ADDRESS), which US email law (CAN-SPAM) asks
+    for, and a link to the privacy policy. Plain text and HTML; ("", "")
+    when there is nothing to add."""
+    first = " · ".join(part for part in (settings.site_name, settings.mailing_address) if part)
+    privacy = f"{settings.site_url}/privacy" if settings.site_url else ""
+    if not (settings.mailing_address or privacy):
+        return "", ""
+    text = "\n\n-- \n" + first + (f"\nPrivacy policy: {privacy}" if privacy else "") + "\n"
+    link = (
+        f'<br><a href="{escape(privacy)}" style="color:#777">Privacy policy</a>' if privacy else ""
+    )
+    html = (
+        '<p style="max-width:600px;margin:12px auto 0;font:12px Arial,sans-serif;color:#777;'
+        f'text-align:center">{escape(first)}{link}</p>'
+    )
+    return text, html
+
+
+def _with_footer(settings: Settings, text: str, html: str | None) -> tuple[str, str | None]:
+    end_text, end_html = footer(settings)
+    if not end_text:
+        return text, html
+    text = text.rstrip("\n") + end_text
+    if html:
+        at = html.lower().rfind("</body>")
+        html = html[:at] + end_html + html[at:] if at >= 0 else html + end_html
+    return text, html
+
+
 def message(
     settings: Settings,
     to: str,
@@ -52,6 +84,7 @@ def message(
     msg["Message-ID"] = make_msgid(domain=sender_address(settings).rpartition("@")[2])
     for name, value in (headers or {}).items():
         msg[name] = value
+    text, html = _with_footer(settings, text, html)
     msg.set_content(text)
     if html:
         msg.add_alternative(html, subtype="html")

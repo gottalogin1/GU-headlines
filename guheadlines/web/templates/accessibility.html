@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{# The accessibility statement (/accessibility): what the site does so that
+   everyone can use it, what it can't control, and how to report a problem. #}
+{% from "_legal.html" import legal_head, contact_how with context %}
+{% set site = settings.site_name %}
+{% block main %}
+{{ legal_head("Accessibility", "/accessibility", "We want everyone to be able to read " ~ site ~ ", whatever device, browser or assistive technology they use.") }}
+
+<div class="prose legal-page">
+  <h2 id="goal">Our goal</h2>
+  <p>We aim for the site to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA,
+    the standard most laws and organizations refer to.</p>
+
+  <h2 id="done">What the site does</h2>
+  <ul>
+    <li>Pages are checked with automated accessibility tests (Google Lighthouse), and the main pages
+      score 100.</li>
+    <li>Everything works with a keyboard. The first link on each page, "Skip to stories", jumps past
+      the menu.</li>
+    <li>Pages use real headings, lists, tables and labels, so screen readers can move around
+      them.</li>
+    <li>Text can be enlarged to twice its size, and pages fit a phone screen without sideways
+      scrolling.</li>
+    <li>There is a light and a dark look, both with strong contrast, and the site follows your
+      device's setting.</li>
+    <li>Nothing plays sound or moves by itself, and nothing on the site has a time limit
+      {%- if advertise %}, except that dates on the Advertise page are held for an hour while you
+      pay{% endif %}.</li>
+  </ul>
+
+  <h2 id="limits">What we can't fully control</h2>
+  <ul>
+    <li><strong>Photos from news outlets</strong> arrive without a description. Each one sits next to
+      its headline, which describes the story, so screen readers skip the photo itself.</li>
+    <li><strong>The articles</strong> open on the publishers' own websites, which have their own
+      accessibility.</li>
+    {% if settings.adsense_client %}<li><strong>Ads</strong> are chosen and drawn by Google.</li>{% endif %}
+    {% if advertise %}<li><strong>The media kit</strong> is a PDF file; the same numbers are on the
+      <a href="/advertise">Advertise page</a> itself.</li>{% endif %}
+  </ul>
+
+  <h2 id="feedback">Tell us about a problem</h2>
+  <p>If something on the site is hard to use, please tell us which page and what happened, and we
+    will try to fix it or give you the information another way. {{ contact_how() }}</p>
+</div>
+{% endblock %}
