@@ -1518,7 +1518,7 @@ def status(request: Request):
 
 # The day the policy pages last changed (shown at their top). Change it with
 # their text.
-LEGAL_UPDATED = date(2026, 12, 1)
+LEGAL_UPDATED = date(2026, 12, 2)
 templates.env.globals.update(legal_updated=LEGAL_UPDATED)
 
 

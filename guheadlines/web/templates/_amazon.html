@@ -1,0 +1,19 @@
+{# The "Shopping on Amazon?" box in the right-hand column of every page, while
+   AFFILIATE_AMAZON_LINK is set (docs/settings.md#amazon-associates). Amazon's
+   rules for it:
+   - The link goes straight to Amazon, as Amazon gave it: never through a
+     redirect on this site (such as /go/), which would hide where it leads.
+   - The sentence "As an Amazon Associate I earn from qualifying purchases."
+     must show on the site, word for word.
+   - No prices and no Amazon logo: only words.
+   - Readers are asked, not paid: nothing (no discount, prize or donation)
+     may be offered for using the link.
+   rel="sponsored" tells search engines that it is a paid link, as Google
+   asks. #}
+<section class="panel amazon" aria-labelledby="amazon-title">
+  <h2 id="amazon-title">Shopping on Amazon?</h2>
+  <p class="small">Start from this link and {{ settings.site_name }} earns a small commission on
+    what you buy, at no extra cost to you. It helps keep the news free.</p>
+  <a class="btn amazon-link" href="{{ settings.affiliate_amazon_link }}" target="_blank" rel="sponsored noopener">Shop on Amazon ↗</a>
+  <p class="muted small">As an Amazon Associate I earn from qualifying purchases.</p>
+</section>

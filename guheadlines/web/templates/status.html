@@ -127,6 +127,13 @@
     booking site, at no extra cost to you. They do not imply an endorsement of the booking site
     or of what it sells.</p>
   {% endif %}
+  {% if settings.affiliate_amazon_link %}
+  <p><strong>Amazon.</strong> As an Amazon Associate I earn from qualifying purchases. The
+    "Shop on Amazon" link in the right-hand column is an affiliate link: if you buy on Amazon
+    after following it, {{ site }} can earn a commission from Amazon, at no extra cost to you.
+    Amazon is a trademark of Amazon.com, Inc. or its affiliates. {{ site }} is not run, sponsored
+    or endorsed by Amazon.</p>
+  {% endif %}
   {% if settings.adsense_client %}
   <p><strong>Advertising.</strong> This site shows ads served by Google AdSense. Ads are marked
     "Advertisement", are chosen by Google, and do not imply an endorsement by {{ site }} or by the

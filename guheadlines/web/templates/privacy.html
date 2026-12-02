@@ -7,6 +7,8 @@
 {% set site = settings.site_name %}
 {% set ads = settings.adsense_client %}
 {% set paid = offers or advertise or bid_alerts or guide_packs_on %}
+{% set amazon = settings.affiliate_amazon_link %}
+{% set affiliates = affiliate_links or amazon %}
 {% block main %}
 {{ legal_head("Privacy policy", "/privacy", "What " ~ site ~ " collects about you, why, and what you can do about it.") }}
 
@@ -69,6 +71,21 @@
     <a href="https://policies.google.com/technologies/partner-sites" rel="noopener" target="_blank">How
     Google uses information from sites or apps that use its services</a>. We do not receive your
     personal information from Google: only totals, such as how many ads were shown.</p>
+  {% endif %}
+
+  {% if affiliates %}
+  <h3 id="affiliate-links">Affiliate links</h3>
+  <p>Affiliate links pay us a small commission when you buy something after following them, at
+    no extra cost to you. On {{ site }}, that means{% if affiliate_links %} the "Plan a trip" links to booking websites{% endif %}{% if affiliate_links and amazon %}, and{% endif %}{% if amazon %} the "Shop on Amazon" link{% endif %}.
+    These are plain links: no script or cookie of the affiliate website is on our pages. When you follow one,
+    that website can set its own cookie, so that it knows the visit came from {{ site }} and can
+    pay us for what you buy there. Its own privacy policy covers what it does. We get only
+    reports that do not name you, such as how many clicks and orders there were{% if amazon %} and
+    which products were ordered{% endif %}.</p>
+  {% if amazon %}
+  <p>As an Amazon Associate I earn from qualifying purchases. Amazon's privacy notice covers
+    what Amazon does when you shop there.</p>
+  {% endif %}
   {% endif %}
 
   {% if signup %}
@@ -151,6 +168,9 @@
     {% if ads %}
     <tr><td>Google's ad cookies</td><td>Google and its ad partners</td><td>Show ads, limit how often you see each one, measure them and, with your consent where the law asks for it, personalize them</td><td>Set by Google; see Google's page above</td></tr>
     {% endif %}
+    {% if affiliates %}
+    <tr><td>Affiliate cookies</td><td>{% if amazon %}Amazon{% endif %}{% if amazon and affiliate_links %} and {% endif %}{% if affiliate_links %}the booking websites{% endif %}, after you follow a link from {{ site }}</td><td>Lets the website know that you came from {{ site }}, so it can pay us a commission</td><td>Set by that website; see its privacy policy</td></tr>
+    {% endif %}
     </tbody>
   </table>
   </div>
@@ -179,6 +199,8 @@
       kept;</li>
     {% if paid or settings.paypal_donate_link %}<li>PayPal, for payments;</li>{% endif %}
     {% if signup %}<li>SendFox, for the newsletter;</li>{% endif %}
+    {% if affiliates %}<li>{% if amazon %}Amazon{% endif %}{% if amazon and affiliate_links %} and {% endif %}{% if affiliate_links %}the booking websites of the "Plan a trip" box{% endif %}, which
+      learn{% if not affiliate_links %}s{% endif %} only that a visit came from {{ site }}, when you follow a link there;</li>{% endif %}
     {% if ads %}<li>Google, for the ads, as described above;</li>{% endif %}
     {% if settings.discord_webhook_url %}<li>Discord, where the person who runs the site gets short
       notices, such as "new listing to check". They do not include email addresses, except that the

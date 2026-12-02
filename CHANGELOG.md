@@ -6,6 +6,14 @@ release, see [Updating](docs/maintenance.md#updating).
 ## Unreleased
 
 ### Added
+- **"Shopping on Amazon?" box** with a **Shop on Amazon** button, in the
+  right-hand column of every page, while `AFFILIATE_AMAZON_LINK` holds an
+  Amazon Associates link (amazon.com with `tag=`, or amzn.to). It shows
+  Amazon's required sentence, "As an Amazon Associate I earn from qualifying
+  purchases.", as do the Sources page disclaimer, the terms of use and the
+  privacy policy (which now also explains the cookies of affiliate websites).
+  A plain link straight to Amazon: no script, prices or logo, and not in any
+  email. See [Amazon Associates](docs/settings.md#amazon-associates).
 - **Privacy policy, terms of use, refund policy and accessibility
   statement** (`/privacy`, `/terms`, `/refunds`, `/accessibility`), linked
   from the bottom of every page and listed in the sitemap. Each describes
