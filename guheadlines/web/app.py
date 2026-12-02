@@ -3071,6 +3071,18 @@ def newsletter_feed(request: Request):
         schedule=schedule_text(settings.newsletter_days, settings.newsletter_time),
         formed=format_datetime(formed_at.astimezone(GUAM_TZ)) if formed_at else None,
         items=items,
+        # The Amazon line at the end of each edition, while there are stories
+        # and AFFILIATE_AMAZON_LINK is set. Amazon allows Associates links in
+        # email only to people who signed up for it, as newsletter readers did.
+        amazon=(
+            {
+                "link": settings.affiliate_amazon_link,
+                # One for each edition, so the email service sees it as new each time.
+                "guid": f"{base}/#amazon-{formed_at.astimezone(GUAM_TZ):%Y-%m-%d-%H%M}",
+            }
+            if settings.affiliate_amazon_link and items
+            else None
+        ),
         sponsor=(
             {
                 "business": _xml_text(booked.business),

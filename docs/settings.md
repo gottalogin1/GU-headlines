@@ -483,10 +483,10 @@ with a **Shop on Amazon** button. Until you set it, there is no box.
   Amazon, not through a redirect on your own site that hides where it leads.
   For the same reason, a link from another link shortener (such as bit.ly) is
   not used.
-- The link is not put in the site's emails. Amazon allows Associates links in
-  email only when people signed up to get those emails, so receipts, reminders
-  and alerts must never carry it. The newsletter (which people do sign up for)
-  does not carry it either, for now.
+- Each newsletter edition ends with a short **Shopping on Amazon?** line with
+  the link and the required sentence. Amazon allows Associates links in email
+  only when people signed up to get those emails, as newsletter readers did.
+  Receipts, reminders and alerts never carry it.
 - Do not buy through your own link, or ask family and friends to, and do not
   offer anything (a discount, a prize, a donation) for using it: Amazon does
   not pay for those orders and can close the account. Asking, as the box does,

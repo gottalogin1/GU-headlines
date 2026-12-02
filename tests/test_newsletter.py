@@ -275,6 +275,40 @@ def test_feed_stays_unlisted(client, monkeypatch):
     assert client.get("/feed.xml").status_code == 404
 
 
+def test_feed_ends_with_the_amazon_line(client, monkeypatch):
+    def items():
+        return (
+            ElementTree.fromstring(client.get("/feed.xml").content).find("channel").findall("item")
+        )
+
+    _set(monkeypatch, stats_password="secret")
+    assert "amazon" not in client.get("/feed.xml").text.lower()
+
+    link = "https://www.amazon.com/?tag=example-20&linkCode=ll2"
+    _set(monkeypatch, stats_password="secret", affiliate_amazon_link=link)
+    *stories, amazon = items()
+    assert len(stories) == 2
+    assert amazon.findtext("title") == "Shopping on Amazon? Start from our link"
+    # Straight to Amazon, never through /go/ (Amazon does not allow a link that
+    # hides where it leads), with the sentence Amazon requires.
+    assert amazon.findtext("link") == link
+    assert amazon.findtext("guid") == "http://testserver/#amazon-2026-11-24-1000"
+    statement = "As an Amazon Associate I earn from qualifying purchases."
+    assert amazon.findtext("description").endswith(statement)
+    html = amazon.findtext(f"{CONTENT}encoded")
+    assert (
+        '<a href="https://www.amazon.com/?tag=example-20&amp;linkCode=ll2">Shop on Amazon</a>'
+        in html
+    )
+    assert f"<small>{statement}</small>" in html
+    assert "$" not in html
+
+    # No edition yet: no stories, so no Amazon line on its own either.
+    with session_scope() as session:
+        session.query(NewsletterEdition).delete()
+    assert items() == []
+
+
 def test_feed_before_the_first_edition(client):
     with session_scope() as session:
         session.query(NewsletterEdition).delete()

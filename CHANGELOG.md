@@ -12,8 +12,10 @@ release, see [Updating](docs/maintenance.md#updating).
   Amazon's required sentence, "As an Amazon Associate I earn from qualifying
   purchases.", as do the Sources page disclaimer, the terms of use and the
   privacy policy (which now also explains the cookies of affiliate websites).
-  A plain link straight to Amazon: no script, prices or logo, and not in any
-  email. See [Amazon Associates](docs/settings.md#amazon-associates).
+  A plain link straight to Amazon: no script, prices or logo. Each newsletter
+  edition ends with the same short ask and sentence (readers signed up for
+  it, which Amazon requires for links in email); no other email has it. See
+  [Amazon Associates](docs/settings.md#amazon-associates).
 - **Privacy policy, terms of use, refund policy and accessibility
   statement** (`/privacy`, `/terms`, `/refunds`, `/accessibility`), linked
   from the bottom of every page and listed in the sitemap. Each describes
