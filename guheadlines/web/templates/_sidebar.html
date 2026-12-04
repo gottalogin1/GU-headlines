@@ -29,9 +29,8 @@
     </li>
     {% endfor %}
   </ul>
-  <p class="muted small">A gallon, the same all over the island.
-    {%- if gas_stories|length == 1 %} Reported {{ gas_stories[0].published_at|fmt_day }} by {{ gas_link(gas_stories[0]) }}.{% endif %}
-    From the local news, so a price changes when the news reports a new one.</p>
+  <p class="muted small">A gallon.
+    {%- if gas_stories|length == 1 %} Reported {{ gas_stories[0].published_at|fmt_day }} by {{ gas_link(gas_stories[0]) }}.{% endif %}</p>
 </section>
 {% endif %}
 
