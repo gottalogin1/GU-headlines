@@ -335,6 +335,22 @@ sources:
       - https://governor.guam.gov/
     article_pattern: '/press_release/'
 
+  # Wix. GPA's "News and Media" page lists its press releases, monthly
+  # newsletters and the general manager's reports to the utility board, from
+  # the site's own database (wix_cms); each one is a PDF. Stories are built
+  # from that list (headline, intro and release time) without opening the
+  # PDFs, and they have no photos because GPA posts none. Only the press
+  # releases are collected. The outage notices GPA posts on GuamALERTS are
+  # read separately, for the Outages page, which also lists these press
+  # releases when they are about outages or load shedding.
+  - slug: gpa
+    name: Guam Power Authority
+    homepage: https://www.guampowerauthority.com/news-and-media
+    listing_pages:
+      - https://www.guampowerauthority.com/news-and-media
+    wix_cms: true
+    exclude_sections: [Newsletters, GPA GM CCU Presentations]
+
   # --- Sports ---------------------------------------------------------------
 
   # WordPress. Guam's main sports site: school leagues, national teams,

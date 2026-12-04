@@ -66,6 +66,11 @@ def test_invalid_config_is_reported():
             },
             {},
         )
+    with pytest.raises(ConfigError, match="wix_cms"):
+        parse_config(
+            {"sources": [{"slug": "a", "name": "A", "feeds": ["https://a.b"], "wix_cms": True}]},
+            {},
+        )
 
 
 def test_shipped_sources(app_config):
@@ -80,6 +85,11 @@ def test_shipped_sources(app_config):
         "https://www.dvidshub.net/news/576201/rider-mentor-program-expands-motorcycle-safety-training-guam"
     )
     assert andersen.require_guam and andersen.categories == ["military"]
+    # The Guam Power Authority's press releases, from its Wix News and Media
+    # page; its newsletters and the general manager's reports are skipped.
+    gpa = app_config.source("gpa")
+    assert gpa.collected and gpa.wix_cms and gpa.name == "Guam Power Authority"
+    assert gpa.excluded_section("Newsletters") and not gpa.excluded_section("Press Releases")
     # r/guam was removed when Reddit closed its feeds and API (Nov 2026),
     # and the Community topic with it.
     assert app_config.source("reddit-guam") is None

@@ -84,7 +84,18 @@ from ..models import (
     Source,
 )
 from ..newsletter import schedule_text
-from ..outages import EPA_URL, GPA_TROUBLE_PHONE, GPA_URL, GWA_DISPATCH_PHONE, GWA_URL, outages_page
+from ..outages import (
+    EPA_URL,
+    GPA_NEWS_SOURCE,
+    GPA_NEWS_URL,
+    GPA_TROUBLE_PHONE,
+    GPA_URL,
+    GWA_DISPATCH_PHONE,
+    GWA_URL,
+    POWER_NEWS_DAYS,
+    outages_page,
+    power_news,
+)
 from ..scraper.images import SMALL_WIDTH, ImageRejected, small_image_path
 from ..scraper.text import GUAM_TZ, truncate
 from ..settings import DAY_NAMES, get_settings
@@ -826,7 +837,27 @@ def domain(url: str | None) -> str:
     return host.removeprefix("www.")
 
 
+# Where Wix keeps a site's files: the Guam Power Authority's press releases
+# are PDFs at fe40979c-....usrfiles.com, which says nothing to a reader.
+FILE_HOSTS = ("usrfiles.com", "wixstatic.com")
+
+
+def read_domain(url: str | None, homepage: str | None = None) -> str:
+    """The address a story's "Read the full story at" names: its own site,
+    or for a file the site keeps with a file host, the source's site."""
+    host = domain(url)
+    if homepage and any(host == h or host.endswith("." + h) for h in FILE_HOSTS):
+        return domain(homepage)
+    return host
+
+
+def is_pdf(url: str | None) -> bool:
+    return urlsplit(url or "").path.lower().endswith(".pdf")
+
+
 templates.env.filters.update(
+    read_domain=read_domain,
+    is_pdf=is_pdf,
     duration=health.duration,
     fmt_datetime=fmt_datetime,
     fmt_time=fmt_time,
@@ -1832,6 +1863,15 @@ def typhoon_view(request: Request):
     )
 
 
+def gpa_power_news() -> list[dict]:
+    """GPA's press releases of the last week about outages or load shedding
+    (outages.power_news, from the "gpa" news source), each with its link."""
+    since = datetime.now(timezone.utc) - timedelta(days=POWER_NEWS_DAYS)
+    with session_scope() as session:
+        rows = queries.source_stories(session, GPA_NEWS_SOURCE, since, mute=_muted())
+    return [{**row, "href": story_link(SimpleNamespace(**row))} for row in power_news(rows)]
+
+
 @app.get("/outages", response_class=HTMLResponse)
 def outages_view(request: Request):
     if not settings.outages_interval_minutes:
@@ -1840,8 +1880,10 @@ def outages_view(request: Request):
         request,
         "outages.html",
         outages=outages_page(weather_reports(), datetime.now(timezone.utc)),
+        power_news=gpa_power_news(),
         sources={
             "gpa": GPA_URL,
+            "gpa_news": GPA_NEWS_URL,
             "gwa": GWA_URL,
             "epa": EPA_URL,
             "gpa_phone": GPA_TROUBLE_PHONE,
@@ -3039,7 +3081,8 @@ def newsletter_feed(request: Request):
                 "summary": _xml_text(truncate(a.intro or "", 280)),
                 "source": _xml_text(row["source_name"]),
                 "source_homepage": safe_url(row["source_homepage"]),
-                "domain": domain(a.url),
+                "domain": read_domain(a.url, row["source_homepage"]),
+                "pdf": is_pdf(a.url),
                 "photo": photo,
                 # Stored copies are WebP (see scraper/images.py).
                 "photo_type": "image/webp" if a.image_path else None,

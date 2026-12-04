@@ -977,6 +977,14 @@ three public pages. None needs a key:
 - **Boil-water notices**: from GWA's updates and from Guam EPA's news feed
   ([epa.guam.gov](https://epa.guam.gov/)).
 
+The power part also lists GPA's own press releases of the last week about
+outages, load shedding and its power plants. Those aren't read by the outage
+check: they are the stories of the `gpa` news site in `config/sources.yaml`,
+read every hour from GPA's
+[News and Media](https://www.guampowerauthority.com/news-and-media) page. If
+you pause that site (see [News sources](news-sources.md#pause-a-site)), the
+list goes away within a week.
+
 If a page cannot be reached, the site keeps the notices it already has, and
 after 6 hours says when it last reached that agency.
 

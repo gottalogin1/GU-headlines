@@ -15,6 +15,11 @@ the last good copy of each outside source; kinds "outages_gpa",
 - epa: the Guam Environmental Protection Agency's news feed, for its
        boil-water notices only
 
+The page also lists GPA's own press releases about outages, load shedding
+and its power plants (power_news). Those are not read here: they are the
+stories of the "gpa" news source (config/sources.yaml), from GPA's News and
+Media page.
+
 All three are public notices that these agencies post for everyone to read.
 The website reads only the table, so a slow or broken source never slows a
 page. Readers are always sent to the agency's own notice for the details.
@@ -47,6 +52,12 @@ GPA_TROUBLE_PHONE = "671-475-1472"
 GWA_DISPATCH_PHONE = "671-646-4211"
 
 KINDS = {"gpa": "outages_gpa", "gwa": "outages_gwa", "epa": "outages_epa"}
+# GPA's press releases: the slug of the news source that collects them, and
+# how many days and how many of them about power the Outages page lists.
+GPA_NEWS_SOURCE = "gpa"
+GPA_NEWS_URL = "https://www.guampowerauthority.com/news-and-media"
+POWER_NEWS_DAYS = 7
+POWER_NEWS_LIMIT = 5
 # An outage stays on the page this many days after its day, as "Earlier".
 EARLIER_DAYS = 3
 # Boil-water notices (and the notices that lift them) stay this long.
@@ -54,6 +65,12 @@ BOIL_DAYS = 30
 # A source that could not be read for this long is said to be out of date.
 STALE_AFTER = timedelta(hours=6)
 
+_POWER_NEWS_RE = re.compile(
+    r"\boutages?\b|\bload[\s-]+shed|\brotating\b|\bpower\s+system\s+status\b|"
+    r"\bgenerat(?:ion|ing)\s+(?:capacity|availability|status|shortfall|units?)\b|"
+    r"\bfeeders?\b|\bblackouts?\b|\b(?:power|service)\s+(?:is\s+|was\s+)?restor",
+    re.I,
+)
 _BOIL_RE = re.compile(r"\bboil(?:ed|ing)?[\s-]+water\b|\bboil\s+(?:your\s+)?water\b", re.I)
 _LIFTED_RE = re.compile(r"\b(?:lift(?:ed|s)?|rescind(?:ed|s)?|cancel(?:l?ed|s)?|ended)\b", re.I)
 _MONTHS = (
@@ -414,6 +431,20 @@ def check_outages(settings: Settings, client: HttpClient | None = None) -> list[
 
 
 # ------------------------------------------------------------------ page
+
+
+def is_power_news(title: str, intro: str | None = None) -> bool:
+    """Whether a GPA press release is about outages, load shedding or the
+    power plants' capacity ("December 2026 Rotating Outage Schedule", "Power
+    System Status Update"), rather than rates, offices or programs."""
+    return bool(_POWER_NEWS_RE.search(f"{title} {intro or ''}"))
+
+
+def power_news(stories: list[dict]) -> list[dict]:
+    """The newest of GPA's press releases (stories with a title and intro,
+    newest first) that are about outages or load shedding."""
+    found = [s for s in stories if is_power_news(s["title"], s.get("intro"))]
+    return found[:POWER_NEWS_LIMIT]
 
 
 def _when(notice: dict, now: datetime) -> date:

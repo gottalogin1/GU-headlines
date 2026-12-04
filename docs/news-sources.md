@@ -325,6 +325,15 @@ site's own address (for example `/business/local/` becomes
 ```
 
 **Wix sites** (for example Pacific Island Times): the feed is at `/blog-feed.xml`.
+A Wix page whose list isn't a blog but a table from the site's database
+(for example the Guam Power Authority's News and Media page, where each
+release is a PDF) has no feed. Read the page itself with `wix_cms: true`:
+
+```yaml
+    listing_pages:
+      - https://www.example.com/news-and-media
+    wix_cms: true
+```
 
 **A regional site that also covers Saipan, Palau or other islands:** add
 `require_guam: true` to keep only stories that mention Guam.
@@ -358,6 +367,7 @@ entry are required.
 | `only_in_topic` | `sports` | Put this site's stories in that one topic only, whatever they mention, and show them only on that topic's page: not on the front page, the other topics or the archive. Search shows them when you search within that topic. Use a topic *slug* from `categories.yaml`. |
 | `cannot_scrape` | `Its firewall (Cloudflare) turns away automated visitors.` | The site can't be collected. GU Headlines never reads it, and lists it separately on the Sources page and in the sidebar, with this reason and a link. See [Sites that can't be collected](#sites-that-cant-be-collected). |
 | `feed_only` | `true` | Build stories from the feed alone: the headline, text, photo and date the feed gives, without opening each story's page. For sites whose pages turn robots away but whose feed works. Needs `feeds`. |
+| `wix_cms` | `true` | The listing pages are Wix pages whose list of stories comes from the site's own database (Wix CMS), such as the Guam Power Authority's News and Media page. Stories are built from that list alone (headline, intro, date and tags, which `exclude_sections` can skip), without opening their links, which are often PDF files. Needs `listing_pages`. |
 | `undated` | `true` | The site's pages show no date (such as the Guam Visitors Bureau). Pages that match `article_pattern` are accepted without one and dated when first found, so the first run dates everything on the listing page that day. Needs `article_pattern`. |
 | `sitemaps` | *(a list of addresses)* | Sitemap files for [importing older stories](#importing-older-stories). Usually found automatically. |
 

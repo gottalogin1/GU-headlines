@@ -135,6 +135,10 @@ warning banner or on the home page. All times are Chamorro Standard Time.
 - **Power (GPA)**: the Guam Power Authority's outage notices (planned work
   and emergencies), from GuamALERTS. Each shows the villages, the day and
   hours, the areas, and links to GPA's notice and its PDF (often a map).
+  When GPA has put out press releases about outages in the last week (load
+  shedding, a rotating outage schedule, the power plants' status), the newest
+  five are listed first under **GPA announcements**, each linked to GPA's
+  release. They are also in the news, like GPA's other press releases.
 - **Water (GWA)**: GWA's outage updates: emergency, scheduled and extended
   outages, with the villages, the day, the start and end times and the
   areas, linked to GWA's notice.

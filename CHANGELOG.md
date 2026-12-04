@@ -6,6 +6,18 @@ release, see [Updating](docs/maintenance.md#updating).
 ## Unreleased
 
 ### Added
+- **Guam Power Authority press releases** in the news, from GPA's News and
+  Media page (new news site `gpa`). The page is built with Wix and lists
+  GPA's releases from the site's database, each a PDF, so stories are built
+  from that list (headline, intro, release time) without downloading the
+  PDFs, and have no photo because GPA posts none. Its monthly newsletters and
+  the general manager's reports to the utility board are skipped. New
+  `wix_cms` option in `sources.yaml` for such pages; see
+  [News sources](docs/news-sources.md#every-option-explained).
+- The **Outages page** lists GPA's press releases of the last week about
+  outages, load shedding and its power plants (such as a rotating outage
+  schedule) under **GPA announcements**, above GPA's outage notices. No new
+  setting and no database change.
 - **"Shopping on Amazon?" box** with a **Shop on Amazon** button, in the
   right-hand column of every page, while `AFFILIATE_AMAZON_LINK` holds an
   Amazon Associates link (amazon.com with `tag=`, or a link.amazon or amzn.to

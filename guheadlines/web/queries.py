@@ -1088,6 +1088,31 @@ def storm_stories(
     return [dict(row._mapping) for row in session.execute(stmt)]
 
 
+def source_stories(
+    session: Session,
+    slug: str,
+    since: datetime,
+    mute: tuple[str, ...] | list[str] = (),
+    limit: int = 30,
+) -> list[dict]:
+    """One source's stories published since `since`, newest first (the
+    Outages page reads the Guam Power Authority's press releases this way)."""
+    stmt = (
+        select(
+            Article.id,
+            Article.url,
+            Article.title,
+            Article.intro,
+            Article.published_at,
+        )
+        .join(Source, Source.id == Article.source_id)
+        .where(Source.slug == slug, Article.published_at >= since, *_left_out(None, None, mute))
+        .order_by(Article.published_at.desc(), Article.id.desc())
+        .limit(limit)
+    )
+    return [dict(row._mapping) for row in session.execute(stmt)]
+
+
 # ------------------------------------------------------------- newsletter
 
 

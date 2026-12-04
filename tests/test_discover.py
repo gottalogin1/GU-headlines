@@ -7,6 +7,7 @@ from guheadlines.scraper.discover import (
     parse_feed,
     parse_listing,
     parse_sitemap,
+    parse_wix_cms,
     sitemaps_from_robots,
 )
 
@@ -62,3 +63,38 @@ def test_article_url_heuristic():
     assert looks_like_article_url("https://x.com/news/governor-signs-new-minimum-wage-bill")
     assert not looks_like_article_url("https://x.com/news/")
     assert not looks_like_article_url("https://x.com/about-us")
+
+
+GPA_NEWS = "https://www.guampowerauthority.com/news-and-media"
+GPA_PDF = "https://fe40979c-838a-406f-a7ed-25d2b7816fd5.usrfiles.com/ugd/fe4097_"
+
+
+def test_parse_wix_cms_list():
+    """The Guam Power Authority's News and Media page (Wix): its list comes
+    from the site's database, which Wix puts into the page as JSON."""
+    items = parse_wix_cms(fixture_bytes("gpa_news_wix.html"), GPA_NEWS)
+    # The record without a file to link to is skipped.
+    assert [(c.title, c.tags) for c in items] == [
+        ("Power System Status Update Ukudu Gas Turbine 2 Currently Online", ["Press Releases"]),
+        ("December 2026 Rotating Outage Schedule", ["Press Releases"]),
+        ("December 2026 Newsletter", ["Newsletters"]),
+        ("November 2026", ["GPA GM CCU Presentations"]),
+        (
+            "GPA to Present Two LEAC Scenarios to Guam PUC for the February 1, 2027 through"
+            " July 31, 2027 Review Period",
+            ["Press Releases"],
+        ),
+    ]
+    first = items[0]
+    assert first.url == GPA_PDF + "37fd2b32bd964211a631ce2549a60df3.pdf"
+    assert first.via == "feed" and first.image_url is None
+    # The release time GPA set (noon in Guam), not when the record was made.
+    assert first.published_at == datetime(2026, 12, 4, 2, 0, tzinfo=timezone.utc)
+    assert first.summary.startswith("(Fadian, Mangilao) – The Guam Power Authority (GPA) is")
+    assert "<p" not in first.summary
+
+
+def test_parse_wix_cms_without_a_list():
+    assert parse_wix_cms(b"<html><body><p>Hello</p></body></html>", GPA_NEWS) is None
+    broken = b'<script type="application/json" id="wix-warmup-data">{"platform": {}}</script>'
+    assert parse_wix_cms(broken, GPA_NEWS) is None

@@ -1,6 +1,7 @@
 {% extends "base.html" %}
-{# The Outages page (outages.outages_page): GPA power outages, GWA water
-   outages and boil-water notices, by day. Everything is drawn on the server,
+{# The Outages page (outages.outages_page): GPA power outages, with GPA's
+   press releases about outages (power_news), GWA water outages and
+   boil-water notices, by day. Everything is drawn on the server,
    with no script. Each card ends with where its notices come from. #}
 {% macro link(url, text) %}<a href="{{ url|safe_url }}" target="_blank" rel="noopener">{{ text }} ↗</a>{% endmacro %}
 {% macro checked(status, name, url) -%}
@@ -97,8 +98,22 @@
 
 <section class="wx-card" id="power" aria-labelledby="power-title">
   <h2 id="power-title">Power (GPA)</h2>
+  {% if power_news %}
+  <h3>GPA announcements</h3>
+  <ul class="outage-list">
+    {% for n in power_news %}
+    <li class="outage">
+      <p class="outage-head"><strong class="outage-where">{{ n.title }}</strong></p>
+      <p class="outage-when">Posted {{ n.published_at|fmt_datetime }}</p>
+      {% if n.intro %}<p class="outage-note">{{ n.intro|truncate(220) }}</p>{% endif %}
+      <p class="outage-links"><a href="{{ n.href }}" target="_blank" rel="noopener">GPA press release ↗</a></p>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
   {{ by_day(o.power, power_notice, "No power outages posted for today or the days ahead.") }}
-  <p class="wx-source">From GPA's outage notices on {{ link(sources.gpa, "GuamALERTS") }}. To report a power outage, call GPA at
+  <p class="wx-source">From GPA's outage notices on {{ link(sources.gpa, "GuamALERTS") }}{% if power_news %} and its
+    {{ link(sources.gpa_news, "press releases") }} about outages of the last week{% endif %}. To report a power outage, call GPA at
     <a href="tel:{{ sources.gpa_phone }}">{{ sources.gpa_phone }}</a>.{{ checked(o.gpa, "GPA", sources.gpa) }}</p>
 </section>
 

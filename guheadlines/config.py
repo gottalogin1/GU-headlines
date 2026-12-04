@@ -68,6 +68,10 @@ class SourceConfig:
     # Build stories from the feed entries alone, without downloading the
     # article pages (for sites whose pages refuse bots).
     feed_only: bool = False
+    # The listing pages are Wix pages that list stories from the site's own
+    # database (Wix CMS): stories are built from that list alone (headline,
+    # intro, date, tags), without opening their links, which are often PDFs.
+    wix_cms: bool = False
     # Put this source's stories in this one topic only, and show them only on
     # that topic's page (not on the front page, other topics or the archive).
     only_in_topic: str | None = None
@@ -260,6 +264,7 @@ def parse_config(sources_data: dict, categories_data: dict) -> AppConfig:
             request_delay=float(raw["request_delay"]) if raw.get("request_delay") else None,
             ignore_robots=bool(raw.get("ignore_robots", False)),
             feed_only=bool(raw.get("feed_only", False)),
+            wix_cms=bool(raw.get("wix_cms", False)),
             undated=bool(raw.get("undated", False)),
             only_in_topic=str(raw["only_in_topic"]) if raw.get("only_in_topic") else None,
             cannot_scrape=_reason(raw.get("cannot_scrape")),
@@ -274,6 +279,8 @@ def parse_config(sources_data: dict, categories_data: dict) -> AppConfig:
             raise ConfigError(f"{where}: undated needs an article_pattern")
         if source.feed_only and not source.feeds:
             raise ConfigError(f"{where}: feed_only needs at least one feed")
+        if source.wix_cms and not source.listing_pages:
+            raise ConfigError(f"{where}: wix_cms needs at least one listing page")
         sources.append(source)
 
     guam_keywords = compile_keywords([str(k) for k in _as_list(sources_data.get("guam_keywords"))])

@@ -169,6 +169,7 @@ These are set up out of the box. You can add, pause or remove sites; see
 | Guam Department of Labor | Posts rarely |
 | Guam Federation of Teachers | The union for GDOE, GMH, UOG, GCC and other public workers; posts rarely |
 | Office of the Governor | Press releases |
+| Guam Power Authority | Press releases, from GPA's News and Media page (no photos: GPA posts none); those about outages are also listed on the Outages page |
 | Guam Sports Network (GSPN) | Sports |
 | Guam Football Association | Soccer: the Matao and local leagues |
 | Isla Public Media (KPRG) | The NPR station's own newsroom; Guam and CNMI stories only |
