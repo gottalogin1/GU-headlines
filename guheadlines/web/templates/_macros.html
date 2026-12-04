@@ -26,7 +26,7 @@
       {% for c in a.categories %}<a class="tag tag-{{ c }}" href="/category/{{ c }}">{{ category_names.get(c, c) }}</a>{% endfor %}
     </div>
     {% endif %}
-    <h3 class="headline"><a href="{{ link }}" target="_blank" rel="{{ rel }}" title="Read on {{ a.url|domain }}">{% if show_snippet and item.title_marked %}{{ item.title_marked|highlight }}{% else %}{{ a.title }}{% endif %}</a></h3>
+    <h3 class="headline"><a href="{{ link }}" target="_blank" rel="{{ rel }}" title="Read on {{ a.url|read_domain(item.source_homepage) }}{% if a.url|is_pdf %} (PDF){% endif %}">{% if show_snippet and item.title_marked %}{{ item.title_marked|highlight }}{% else %}{{ a.title }}{% endif %}</a></h3>
     {% if show_snippet and item.snippet %}
       {% for p in item.snippet|paragraphs %}<p class="intro">{{ p|highlight }}</p>{% endfor %}
     {% elif a.intro %}
@@ -45,7 +45,7 @@
       {% if a.author %}<span aria-hidden="true">·</span> <span class="author">{{ a.author }}</span>{% endif %}
     </p>
     <a class="read-link" href="{{ link }}" target="_blank" rel="{{ rel }}">
-      Read the full story at <span class="read-domain">{{ a.url|domain }}</span>
+      Read the full story at <span class="read-domain">{{ a.url|read_domain(item.source_homepage) }}</span>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
     </a>
   </div>

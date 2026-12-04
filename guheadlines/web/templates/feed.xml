@@ -54,7 +54,7 @@
 {%- if item.sponsored %}
 <p><strong>Sponsored press release from {{ item.source }}</strong> · <a href="{{ item.link }}">Read it on {{ settings.site_name }}</a></p>
 {%- else %}
-<p><strong>{{ item.source }}</strong> · <a href="{{ item.link }}">Read the full story at {{ item.domain }}</a></p>
+<p><strong>{{ item.source }}</strong> · <a href="{{ item.link }}">Read the full story at {{ item.domain }}{% if item.pdf %} (PDF){% endif %}</a></p>
 {%- endif %}
 {%- endfilter %}</content:encoded>
 {%- if item.photo %}

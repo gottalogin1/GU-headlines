@@ -184,6 +184,31 @@ def test_boil_water_notices_leave_after_30_days():
     assert page["boil"] == []
 
 
+def test_gpa_press_releases_about_power():
+    """Which of GPA's press releases (the gpa news source) the Outages page
+    lists: those about outages, load shedding and the power plants."""
+    about_power = [
+        "December 2026 Rotating Outage Schedule",
+        "Potential Rotating Power Outage Schedule",
+        "Power System Status Update Ukudu Gas Turbine 2 Currently Online",
+        "GPA Addresses Power Generation Status and Implementation of Rotating Outage Schedule",
+        "Power System Status Update - GPA Provides Update on Generation Availability",
+        "GPA Implements Load Shedding",
+    ]
+    other = [
+        "GPA to Present Two LEAC Scenarios to Guam PUC for the February 1, 2027 Review Period",
+        "ADVISORY TO THE PUBLIC Guam Power Authority and Guam Waterworks Authority Customer"
+        " Service Centers and Business Offices",
+        "GPA Hosts Next Generation of Lineworkers",
+    ]
+    assert [t for t in about_power + other if outages.is_power_news(t)] == about_power
+    assert outages.is_power_news(
+        "GPA update", "As of this morning, all feeders have been restored."
+    )
+    stories = [{"title": f"Rotating outage update {n}", "intro": None} for n in range(8)]
+    assert len(outages.power_news(stories)) == outages.POWER_NEWS_LIMIT
+
+
 def test_outages_setting(monkeypatch):
     from guheadlines.settings import load_settings
 
@@ -311,12 +336,76 @@ def test_outages_page(client):
     assert "Inalahan and Malesso" not in home and "weather-alert" not in home
 
 
+def _gpa_press_releases():
+    """Three of GPA's press releases, as the gpa news source stores them: two
+    about outages (one of them too old for the page) and one about rates."""
+    from guheadlines.db import session_scope
+    from guheadlines.models import Article, Source
+
+    now = datetime.now(timezone.utc)
+    pdf = "https://fe40979c-838a-406f-a7ed-25d2b7816fd5.usrfiles.com/ugd/fe4097_{}.pdf"
+    with session_scope() as session:
+        gpa = Source(
+            slug="gpa",
+            name="Guam Power Authority",
+            homepage="https://www.guampowerauthority.com/news-and-media",
+        )
+        session.add(gpa)
+        session.flush()
+        for n, (title, intro, age) in enumerate(
+            [
+                (
+                    "December 2026 Rotating Outage Schedule",
+                    "Outages will be conducted according to the schedule if the anticipated"
+                    " demand from customers between the hours of 4 pm and 8 am exceeds GPA's"
+                    " available energy capacity...",
+                    timedelta(hours=3),
+                ),
+                ("GPA to Present Two LEAC Scenarios to Guam PUC", None, timedelta(hours=5)),
+                ("Load shedding update", None, timedelta(days=8)),
+            ]
+        ):
+            session.add(
+                Article(
+                    source_id=gpa.id,
+                    url=pdf.format(n),
+                    title=title,
+                    intro=intro,
+                    published_at=now - age,
+                    first_seen_at=now - age,
+                )
+            )
+
+
+def test_outages_page_lists_gpa_press_releases_about_outages(client):
+    _gpa_press_releases()
+    html = client.get("/outages").text
+    assert "<h3>GPA announcements</h3>" in html
+    assert ">December 2026 Rotating Outage Schedule</strong>" in html
+    assert "Outages will be conducted according to the schedule" in html
+    assert (
+        'href="https://fe40979c-838a-406f-a7ed-25d2b7816fd5.usrfiles.com/ugd/fe4097_0.pdf"' in html
+    )
+    assert 'href="https://www.guampowerauthority.com/news-and-media"' in html
+    # Not about outages, or older than a week.
+    assert "LEAC" not in html and "Load shedding update" not in html
+    # On the home page they are news stories like any other, and their
+    # links name GPA's site rather than the host of its PDF files.
+    home = without_styles(client.get("/").text)
+    assert "GPA announcements" not in home
+    assert ">December 2026 Rotating Outage Schedule</a>" in home
+    assert '<span class="read-domain">guampowerauthority.com</span>' in home
+    assert 'title="Read on guampowerauthority.com (PDF)"' in home
+    assert "usrfiles.com</span>" not in home and 'title="Read on usrfiles' not in home
+
+
 def test_outages_page_before_the_first_check(client):
     html = client.get("/outages").text
     assert "No boil-water notices in the last 30 days." in html
     assert "No power outages posted for today or the days ahead." in html
     assert "No water outages posted for today or the days ahead." in html
     assert html.count("Not checked yet.") == 3
+    assert "GPA announcements" not in html and "press releases" not in html
 
 
 def test_no_outages_page_when_turned_off(client, monkeypatch):
@@ -327,3 +416,16 @@ def test_no_outages_page_when_turned_off(client, monkeypatch):
     assert client.get("/outages").status_code == 404
     assert 'href="/outages"' not in client.get("/").text
     assert "/outages</loc>" not in client.get("/sitemap.xml").text
+
+
+def test_read_domain_names_the_site_rather_than_its_file_host():
+    from guheadlines.web.app import is_pdf, read_domain
+
+    pdf = "https://fe40979c-838a-406f-a7ed-25d2b7816fd5.usrfiles.com/ugd/fe4097_37fd.pdf"
+    gpa = "https://www.guampowerauthority.com/news-and-media"
+    assert read_domain(pdf, gpa) == "guampowerauthority.com"
+    assert read_domain(pdf) == "fe40979c-838a-406f-a7ed-25d2b7816fd5.usrfiles.com"
+    story = "https://www.kuam.com/story/1"
+    assert read_domain(story, "https://www.dvidshub.net/unit/36WPA") == "kuam.com"
+    assert is_pdf(pdf) and is_pdf(pdf.replace(".pdf", ".PDF?dn=release"))
+    assert not is_pdf(story)

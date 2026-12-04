@@ -7,6 +7,7 @@ them easy to test; the pipeline decides what to fetch and when.
 from __future__ import annotations
 
 import gzip
+import json
 import re
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -169,6 +170,108 @@ def parse_listing(
             if feed_url and "comments" not in feed_url and feed_url not in feeds:
                 feeds.append(feed_url)
     return list(candidates.values()), feeds
+
+
+# Wix puts the records a page shows from the site's own database (Wix CMS)
+# into the page itself, as JSON in this script tag.
+_WIX_DATA_RE = re.compile(
+    rb"<script[^>]*\bid=[\"']wix-warmup-data[\"'][^>]*>(.*?)</script>", re.S | re.I
+)
+
+
+def _wix_fields(schema: dict, *types: str) -> list[str]:
+    """The names of a Wix collection's own (not system) fields of these
+    types, in the order the site owner set them."""
+    fields = schema.get("fields") or {}
+    found = [
+        (spec.get("index", 0), name)
+        for name, spec in fields.items()
+        if isinstance(spec, dict)
+        and spec.get("type") in types
+        and not spec.get("systemField")
+        and not spec.get("isDeleted")
+    ]
+    return [name for _, name in sorted(found)]
+
+
+def _wix_value(value):
+    """Wix keeps dates as {"$date": "2026-12-04T02:00:00.000Z"}."""
+    return value.get("$date") if isinstance(value, dict) else value
+
+
+def parse_wix_cms(content: bytes, page_url: str) -> list[Candidate] | None:
+    """Stories on a Wix page that lists them from the site's own database
+    (Wix CMS), such as the Guam Power Authority's News and Media page. Each
+    record becomes a candidate with its headline, intro, date, tags and link
+    (often a PDF), read from the collection's description of its fields.
+    None when the page carries no such data (the page may have changed)."""
+    found = _WIX_DATA_RE.search(content)
+    if not found:
+        return None
+    try:
+        data = json.loads(found.group(1))
+        binding = data["appsWarmupData"]["dataBinding"]
+        schemas = binding.get("schemas") or {}
+        collections = binding["dataStore"]["recordsByCollectionId"]
+    except (ValueError, KeyError, TypeError):
+        return None
+    candidates: list[Candidate] = []
+    for collection, records in (collections or {}).items():
+        schema = schemas.get(collection) or {}
+        title_field = schema.get("displayField") or next(iter(_wix_fields(schema, "text")), None)
+        links = _wix_fields(schema, "url")
+        dates = _wix_fields(schema, "datetime", "date") + ["_createdDate"]
+        intros = _wix_fields(schema, "richtext", "text")
+        tags = _wix_fields(schema, "array<string>", "array")
+        if not title_field or not links or not isinstance(records, dict):
+            continue
+        for record in records.values():
+            if not isinstance(record, dict):
+                continue
+            title = clean_text(strip_html(str(record.get(title_field) or "")))
+            link = next(
+                (
+                    str(record[f]).strip()
+                    for f in links
+                    if str(record.get(f) or "").startswith(("https://", "http://"))
+                ),
+                None,
+            )
+            if not title or not link:
+                continue
+            published = next(
+                (d for d in (parse_datetime(_wix_value(record.get(f))) for f in dates) if d),
+                None,
+            )
+            intro = next(
+                (
+                    text
+                    for text in (
+                        strip_html(str(record.get(f) or "")) for f in intros if f != title_field
+                    )
+                    if text
+                ),
+                None,
+            )
+            labels = [
+                clean_text(str(t))
+                for f in tags
+                if isinstance(record.get(f), list)
+                for t in record[f]
+                if clean_text(str(t))
+            ]
+            candidate = make_candidate(
+                link,
+                "feed",
+                base=page_url,
+                title=title,
+                summary=intro,
+                published_at=published,
+                tags=labels,
+            )
+            if candidate:
+                candidates.append(candidate)
+    return candidates
 
 
 def parse_sitemap(content: bytes) -> tuple[list[tuple[str, datetime | None]], list[str]]:

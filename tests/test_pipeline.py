@@ -632,3 +632,57 @@ def test_website_builder_credits_are_cleared_from_stored_stories(clean_db, confi
         "None",
         "Webster Santos",
     ]
+
+
+GPA_NEWS = "https://www.guampowerauthority.com/news-and-media"
+
+
+def test_wix_source_builds_stories_from_the_list(clean_db):
+    """The Guam Power Authority: stories come from the list on its Wix page,
+    and the PDFs they link to are never downloaded."""
+    requests: Counter[str] = Counter()
+
+    def site(request: httpx.Request) -> httpx.Response:
+        url = str(request.url)
+        requests[url] += 1
+        if url.endswith("/robots.txt"):
+            return httpx.Response(200, text="User-agent: *\nAllow: /\nDisallow: *?lightbox=\n")
+        if url == GPA_NEWS:
+            return httpx.Response(
+                200,
+                content=fixture_bytes("gpa_news_wix.html"),
+                headers={"content-type": "text/html; charset=UTF-8"},
+            )
+        return httpx.Response(404)
+
+    shipped = yaml.safe_load((ROOT / "config" / "sources.yaml").read_text())
+    sources = {**shipped, "sources": [s for s in shipped["sources"] if s["slug"] == "gpa"]}
+    categories = yaml.safe_load((ROOT / "config" / "categories.yaml").read_text())
+    client = HttpClient(
+        "test-agent", per_host_delay=0, transport=httpx.MockTransport(site), sleep=lambda s: None
+    )
+    try:
+        scraper = Scraper(get_settings(), parse_config(sources, categories), client=client)
+        result = scraper.run()[0]
+        assert (result.new_articles, result.errors) == (3, [])
+        # Nothing new on the next run, and the page is the only thing read.
+        assert scraper.run()[0].new_articles == 0
+    finally:
+        client.close()
+
+    assert not any(".pdf" in url for url in requests)
+    articles = _articles()
+    # Press releases only: the newsletter and the manager's report are skipped.
+    assert sorted(a.title for a in articles.values()) == [
+        "December 2026 Rotating Outage Schedule",
+        "GPA to Present Two LEAC Scenarios to Guam PUC for the February 1, 2027 through"
+        " July 31, 2027 Review Period",
+        "Power System Status Update Ukudu Gas Turbine 2 Currently Online",
+    ]
+    status = articles[
+        "https://fe40979c-838a-406f-a7ed-25d2b7816fd5.usrfiles.com/ugd/"
+        "fe4097_37fd2b32bd964211a631ce2549a60df3.pdf"
+    ]
+    assert status.published_at == datetime(2026, 12, 4, 2, 0, tzinfo=timezone.utc)
+    assert status.intro.startswith("(Fadian, Mangilao) – The Guam Power Authority")
+    assert status.image_url is None and "local" in status.categories

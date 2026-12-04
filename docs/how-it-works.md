@@ -59,7 +59,10 @@ For each news site that is switched on (and not marked `cannot_scrape`):
    - [trafilatura](https://trafilatura.readthedocs.io) as a general fallback.
 
    Sites marked `feed_only` are not opened: the story is built from the feed
-   entry's headline, text, picture and date.
+   entry's headline, text, picture and date. Sites marked `wix_cms` (the
+   Guam Power Authority) are not opened either: their listing page carries
+   its list of stories as data (headline, intro, date, tags and a link,
+   usually a PDF), and each story is built from that.
 
    The intro is the story's opening paragraphs: it adds paragraphs until it has
    about 280 characters (at most three paragraphs, cut at 700 characters),

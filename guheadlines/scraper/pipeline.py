@@ -43,6 +43,7 @@ from .discover import (
     parse_feed,
     parse_listing,
     parse_sitemap,
+    parse_wix_cms,
     sitemaps_from_robots,
 )
 from .extract import build_intro, extract_article
@@ -437,6 +438,18 @@ class Scraper:
             result.reachable += 1
             if page is None:
                 continue
+            if source.wix_cms:
+                stories = parse_wix_cms(page.content, page.url)
+                if stories is None:
+                    result.errors.append(
+                        f"listing {page_url}: no story list in the page's data;"
+                        " the page may have changed"
+                    )
+                for candidate in stories or []:
+                    # The site's own list vouches for each story, and its links
+                    # are often PDFs, which the shared address patterns skip.
+                    found.setdefault(candidate.key, candidate)
+                continue
             links, advertised = parse_listing(page.content, page.url, source)
             for candidate in links:
                 add(candidate)
@@ -544,7 +557,8 @@ class Scraper:
         page: FetchResult | None = None
         data = None
         try:
-            if not (source.feed_only and cand.via == "feed"):
+            # Stories from a feed_only feed or a Wix list are built from it alone.
+            if not ((source.feed_only or source.wix_cms) and cand.via == "feed"):
                 page = self.client.get(cand.url)
         except RateLimited as exc:
             raise Skip("throttled", str(exc), retry_after=exc.retry_after) from exc
