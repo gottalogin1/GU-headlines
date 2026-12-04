@@ -191,6 +191,7 @@ def test_one_story_gets_one_link(client):
     panel = html.split('id="gas-title"', 1)[1].split("</section>", 1)[0]
     assert panel.count("<a ") == 1
     assert "Reported " in panel and "The Guam Daily Post ↗" in panel
+    assert "A gallon. Reported " in panel and "Post ↗</a>.</p>" in panel
 
 
 def test_no_gas_prices_when_turned_off_or_none_found(client, monkeypatch):
